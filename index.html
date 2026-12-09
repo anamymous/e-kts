@@ -7,7 +7,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>E-KTS Pesantren - Sistem Pembayaran & Absensi QR Santri</title>
+    <title>E-KTS PP. Miftahul Hidayah Kobar - Sistem Pembayaran & Absensi QR Santri</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -97,7 +97,7 @@
                 <div class="w-16 h-16 rounded-2xl bg-gold-500 text-pesantren-950 flex items-center justify-center text-3xl mx-auto shadow-lg mb-3">
                     <i class="fa-solid fa-mosque"></i>
                 </div>
-                <h1 class="font-display font-extrabold text-xl tracking-tight">E-KTS PONDOK PESANTREN</h1>
+                <h1 class="font-display font-extrabold text-xl tracking-tight">E-KTS PP. MIFTAHUL HIDAYAH KOBAR</h1>
                 <p class="text-xs text-emerald-200 mt-1">Otorisasi Perangkat HP Scanner & Kasir Digital</p>
             </div>
 
@@ -109,7 +109,7 @@
                             <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
                                 <i class="fa-solid fa-user-shield"></i>
                             </span>
-                            <input type="text" id="login-username" required placeholder="Contoh: superadmin / bendahara" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-600">
+                            <input type="text" id="login-username" required placeholder="Masukkan username petugas" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-600">
                         </div>
                     </div>
 
@@ -123,48 +123,17 @@
                         </div>
                     </div>
 
+                    <div class="flex items-center justify-between pt-1">
+                        <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
+                            <input type="checkbox" id="login-remember-me" checked class="w-4 h-4 accent-pesantren-600 rounded">
+                            <span class="text-xs font-semibold text-slate-700">Ingat Saya (Tetap masuk di perangkat ini)</span>
+                        </label>
+                    </div>
+
                     <button type="submit" class="w-full py-3.5 rounded-xl bg-pesantren-700 hover:bg-pesantren-800 text-white font-bold text-sm shadow-lg shadow-pesantren-700/30 transition flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem KTS
                     </button>
                 </form>
-
-                <!-- Tombol Login Cepat Demo Berdasarkan Peran -->
-                <div class="pt-4 border-t border-slate-100">
-                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Login Cepat Perangkat HP</p>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" onclick="quickLogin('superadmin', '9999')" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-amber-900">Superadmin</span>
-                                <i class="fa-solid fa-crown text-amber-500 text-xs"></i>
-                            </div>
-                            <p class="text-[10px] text-amber-700 mt-0.5">Semua Akses Penuh</p>
-                        </button>
-
-                        <button type="button" onclick="quickLogin('bendahara', '1234')" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-emerald-900">Bendahara</span>
-                                <i class="fa-solid fa-wallet text-emerald-600 text-xs"></i>
-                            </div>
-                            <p class="text-[10px] text-emerald-700 mt-0.5">Top-Up, Tarik & Laporan</p>
-                        </button>
-
-                        <button type="button" onclick="quickLogin('kasir1', '1111')" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-left transition">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-sky-900">Kasir Kantin</span>
-                                <i class="fa-solid fa-cash-register text-sky-600 text-xs"></i>
-                            </div>
-                            <p class="text-[10px] text-sky-700 mt-0.5">Transaksi Belanja KTS</p>
-                        </button>
-
-                        <button type="button" onclick="quickLogin('ustadz1', '2222')" class="p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-left transition">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-indigo-900">Keamanan / Guru</span>
-                                <i class="fa-solid fa-clipboard-user text-indigo-600 text-xs"></i>
-                            </div>
-                            <p class="text-[10px] text-indigo-700 mt-0.5">Scan Absensi Kegiatan</p>
-                        </button>
-                    </div>
-                </div>
             </div>
         </div>
     </div>
@@ -183,7 +152,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h1 class="font-display font-bold text-base sm:text-lg leading-tight">E-KTS Al-Hikmah</h1>
+                            <h1 class="font-display font-bold text-base sm:text-lg leading-tight">E-KTS Miftahul Hidayah</h1>
                             <span id="cloud-sync-badge" onclick="openCloudConfigModal()" class="cursor-pointer px-2 py-0.5 text-[9px] font-bold bg-emerald-700 text-emerald-100 rounded-md flex items-center gap-1" title="Status Sinkronisasi Data">
                                 <i class="fa-solid fa-database"></i> <span>Lokal Permanen</span>
                             </span>
@@ -205,9 +174,27 @@
             </div>
         </header>
 
-        <!-- BANNER KARTU SANTRI TERDETEKSI -->
+        <!-- BANNER KARTU SANTRI TERDETEKSI / MODE SIAGA SCAN -->
         <section class="bg-white border-b border-slate-200 shadow-sm">
-            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Tampilan Awal Mode Siaga Scan KTS -->
+            <div id="banner-scan-standby" class="max-w-7xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center text-xl shrink-0 border border-amber-200">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Mode Siaga Scan KTS</span>
+                        <h2 class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">Belum Ada Kartu KTS Dipindai</h2>
+                        <p class="text-xs text-slate-500">Silakan pindai QR Code pada kartu santri untuk memulai transaksi atau absensi</p>
+                    </div>
+                </div>
+                <button onclick="openQrScannerModal('auto')" class="px-4 py-2.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-sm transition flex items-center gap-2">
+                    <i class="fa-solid fa-camera"></i> Mulai Scan KTS Sekarang
+                </button>
+            </div>
+
+            <!-- Tampilan Setelah Kartu KTS Dipindai -->
+            <div id="banner-santri-detected" class="hidden max-w-7xl mx-auto px-4 py-3 flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <img id="active-santri-avatar" src="https://placehold.co/150x180/065f46/fbbf24?text=MF" alt="Foto Santri" class="w-11 h-12 rounded-xl object-cover border-2 border-pesantren-600">
                     <div>
@@ -215,23 +202,26 @@
                             <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-pesantren-800">KTS Aktif Terpindai</span>
                             <span id="active-santri-status-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white">Aktif</span>
                         </div>
-                        <h2 id="active-santri-name" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">Muhammad Farhan Al-Fatih</h2>
-                        <p id="active-santri-meta" class="text-xs text-slate-500">NIS: 2026001 • Asrama Al-Ghazali 04 • Kelas 3 Wustha</p>
+                        <h2 id="active-santri-name" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">-</h2>
+                        <p id="active-santri-meta" class="text-xs text-slate-500">-</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-3 sm:gap-4 bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200/80">
                     <div>
                         <p class="text-[11px] text-slate-500">Saldo KTS Tersedia</p>
-                        <p id="active-santri-balance" class="font-display font-extrabold text-base sm:text-lg text-pesantren-700">Rp 250.000</p>
+                        <p id="active-santri-balance" class="font-display font-extrabold text-base sm:text-lg text-pesantren-700">Rp 0</p>
                     </div>
                     <div class="h-8 w-px bg-slate-200"></div>
                     <div>
                         <p class="text-[11px] text-slate-500">Sisa Limit Harian</p>
-                        <p id="active-santri-limit" class="font-semibold text-xs sm:text-sm text-amber-600">Rp 25.000</p>
+                        <p id="active-santri-limit" class="font-semibold text-xs sm:text-sm text-amber-600">Rp 0</p>
                     </div>
                     <button onclick="sendWhatsAppBalanceInfo()" title="Kirim Info Saldo ke WA Wali Santri" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center transition">
                         <i class="fa-brands fa-whatsapp text-base"></i>
+                    </button>
+                    <button onclick="clearScannedSantri()" title="Tutup Sesi Kartu & Kembali ke Mode Scan" class="w-9 h-9 rounded-xl bg-slate-200 hover:bg-rose-600 text-slate-600 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark text-sm"></i>
                     </button>
                 </div>
             </div>
@@ -254,12 +244,12 @@
                                     <button onclick="openAddProductModal()" class="px-2.5 py-1 rounded-lg bg-pesantren-50 hover:bg-pesantren-600 text-pesantren-700 hover:text-white border border-pesantren-200 text-[11px] font-bold transition">
                                         <i class="fa-solid fa-plus mr-1"></i> Item Baru
                                     </button>
+                                    <button onclick="openManageCategoriesModal()" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-800 hover:text-white border border-amber-200 text-[11px] font-bold transition">
+                                        <i class="fa-solid fa-tags mr-1"></i> Edit Kategori
+                                    </button>
                                 </div>
                                 <div class="flex flex-wrap gap-1.5" id="pos-category-filters">
-                                    <button onclick="filterProducts('all', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pesantren-600 text-white">Semua</button>
-                                    <button onclick="filterProducts('kantin', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Kantin</button>
-                                    <button onclick="filterProducts('koperasi', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Koperasi & Kitab</button>
-                                    <button onclick="filterProducts('tagihan', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Syahriah / SPP</button>
+                                    <!-- Diisi dinamis oleh JavaScript -->
                                 </div>
                             </div>
 
@@ -327,14 +317,14 @@
                         </div>
 
                         <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Sesi Kegiatan Pondok</label>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label class="block text-xs font-bold text-slate-600">Sesi Kegiatan Pondok</label>
+                                <button type="button" onclick="openManageSessionsModal()" class="text-[11px] font-bold text-amber-700 hover:text-amber-800 flex items-center gap-1">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit Sesi
+                                </button>
+                            </div>
                             <select id="absensi-session-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pesantren-500">
-                                <option value="Masuk Sekolah Formal (MTs / MA)">Masuk Sekolah Formal (MTs / MA)</option>
-                                <option value="Sholat Subuh Berjamaah">Sholat Subuh Berjamaah</option>
-                                <option value="Sholat Maghrib & Isya Berjamaah">Sholat Maghrib & Isya Berjamaah</option>
-                                <option value="Ngaji Kitab Kuning Ba'da Subuh">Ngaji Kitab Kuning Ba'da Subuh</option>
-                                <option value="Madrasah Diniyah Sore">Madrasah Diniyah Sore</option>
-                                <option value="Apel Malam & Cek Kamar Asrama">Apel Malam & Cek Kamar Asrama</option>
+                                <!-- Diisi dinamis oleh JavaScript -->
                             </select>
                         </div>
 
@@ -389,6 +379,7 @@
                                             <th class="p-3.5 font-bold">Santri</th>
                                             <th class="p-3.5 font-bold">Kegiatan</th>
                                             <th class="p-3.5 font-bold">Status</th>
+                                            <th class="p-3.5 font-bold text-right">Aksi</th>
                                         </tr>
                                     </thead>
                                     <tbody id="absensi-table-body" class="divide-y divide-slate-100 text-sm">
@@ -544,7 +535,7 @@
                                         </div>
                                         <div>
                                             <p class="text-[10px] uppercase tracking-widest text-gold-400 font-bold">Kartu Tanda Santri</p>
-                                            <p class="font-display font-bold text-xs leading-tight">PP. AL-HIKMAH DEMAK</p>
+                                            <p class="font-display font-bold text-[11px] leading-tight">PP. MIFTAHUL HIDAYAH KOBAR</p>
                                         </div>
                                     </div>
                                     <span class="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-md">E-KTS QR</span>
@@ -590,23 +581,50 @@
             </section>
 
             <!-- =============================================================== -->
-            <!-- TAB 5: RIWAYAT MUTASI & LAPORAN KEUANGAN                        -->
+            <!-- TAB 5: RIWAYAT MUTASI & REKAPAN LAPORAN KEUANGAN                -->
             <!-- =============================================================== -->
-            <section id="tab-history" class="tab-content hidden">
+            <section id="tab-history" class="tab-content hidden space-y-4">
+                <!-- Filter Rekapan Periode & Ringkasan Keuangan -->
+                <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Rekapan & Laporan Keuangan KTS</h3>
+                            <p class="text-xs text-slate-500">Filter mutasi saldo berdasarkan rekapan harian, mingguan, bulanan, atau tahunan</p>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5" id="report-period-filters">
+                            <button onclick="setReportPeriod('all', this)" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pesantren-600 text-white">Semua</button>
+                            <button onclick="setReportPeriod('daily', this)" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Per Hari</button>
+                            <button onclick="setReportPeriod('weekly', this)" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Per Minggu</button>
+                            <button onclick="setReportPeriod('monthly', this)" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Per Bulan</button>
+                            <button onclick="setReportPeriod('yearly', this)" class="report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200">Per Tahun</button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="p-3.5 rounded-2xl bg-emerald-50/80 border border-emerald-200">
+                            <p class="text-[11px] font-bold text-emerald-800 uppercase">Total Top-Up (Kredit)</p>
+                            <p id="report-total-credit" class="font-display font-extrabold text-lg text-emerald-700 mt-1">Rp 0</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200">
+                            <p class="text-[11px] font-bold text-rose-800 uppercase">Total Belanja & Tarik (Debit)</p>
+                            <p id="report-total-debit" class="font-display font-extrabold text-lg text-rose-700 mt-1">Rp 0</p>
+                        </div>
+                        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                            <p class="text-[11px] font-bold text-slate-600 uppercase">Total Saldo Beredar Aktif</p>
+                            <p id="total-circulating-balance" class="font-display font-extrabold text-lg text-pesantren-800 mt-1">Rp 0</p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                     <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
-                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Riwayat Mutasi Keuangan KTS</h3>
-                            <p class="text-xs text-slate-500">Catatan seluruh transaksi debit (belanja/tarik tunai) dan kredit (top-up)</p>
+                            <h4 id="report-table-title" class="font-display font-bold text-sm sm:text-base text-slate-800">Rincian Transaksi (Semua Waktu)</h4>
+                            <p id="report-tx-count" class="text-xs text-slate-500">0 transaksi tercatat</p>
                         </div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-pesantren-700 text-xs font-bold">
-                                Saldo Beredar: <span id="total-circulating-balance">Rp 0</span>
-                            </span>
-                            <button onclick="exportHistoryToExcel()" class="px-3 py-1.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold transition flex items-center gap-1.5">
-                                <i class="fa-solid fa-file-excel"></i> Export Laporan
-                            </button>
-                        </div>
+                        <button onclick="exportHistoryToExcel()" class="px-3.5 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-file-excel"></i> Export Rekapan Excel
+                        </button>
                     </div>
 
                     <div class="overflow-x-auto">
@@ -879,11 +897,33 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Asrama / Kobong</label>
-                        <input type="text" id="new-asrama" required placeholder="Contoh: Al-Ghazali 02" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        <select id="new-asrama-select" onchange="syncQuickFillSelect('new-asrama-select', 'new-asrama')" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 mb-1.5">
+                            <option value="">-- Scroll / Pilih Asrama yang Sudah Ada --</option>
+                        </select>
+                        <input type="text" id="new-asrama" list="datalist-asrama" required placeholder="Atau ketik asrama baru..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        <datalist id="datalist-asrama"></datalist>
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Marhalah</label>
-                        <input type="text" id="new-kelas" required placeholder="Contoh: 2 Wustha" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        <select id="new-kelas-select" onchange="syncQuickFillSelect('new-kelas-select', 'new-kelas')" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 mb-1.5">
+                            <option value="">-- Scroll / Pilih Kelas yang Sudah Ada --</option>
+                        </select>
+                        <input type="text" id="new-kelas" list="datalist-kelas" required placeholder="Atau ketik kelas baru..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        <datalist id="datalist-kelas"></datalist>
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Santri</label>
+                        <select id="new-wali-select" onchange="syncQuickFillWali()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 mb-1.5">
+                            <option value="">-- Scroll / Pilih Wali (Jika Kakak-Adik) --</option>
+                        </select>
+                        <input type="text" id="new-wali" list="datalist-wali" placeholder="Atau ketik nama wali baru..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
+                        <datalist id="datalist-wali"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Wali (628xxx)</label>
+                        <input type="tel" id="new-wa" placeholder="Contoh: 6281234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono sm:mt-8">
                     </div>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -1052,6 +1092,61 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL 5B: EDIT PETUGAS / PENGGUNA HP (KHUSUS SUPERADMIN)              -->
+    <!-- ===================================================================== -->
+    <div id="edit-staff-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-user-pen"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-800">Edit Pengguna Petugas HP</h3>
+                </div>
+                <button onclick="closeEditStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleEditStaff(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="staff-edit-index">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Petugas</label>
+                    <input type="text" id="staff-edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Username Login</label>
+                        <input type="text" id="staff-edit-username" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">PIN HP (4 Digit)</label>
+                        <input type="text" id="staff-edit-pin" required maxlength="4" pattern="\d{4}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Peran & Hak Akses Menu</label>
+                    <select id="staff-edit-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                        <option value="kasir">Kasir Kantin / Koperasi (POS & Laporan)</option>
+                        <option value="bendahara">Bendahara (Top-Up, Tarik Tunai & Laporan)</option>
+                        <option value="keamanan">Keamanan / Guru (Absensi QR Saja)</option>
+                        <option value="superadmin">Superadmin (Semua Akses Penuh)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Perangkat HP</label>
+                    <input type="text" id="staff-edit-device" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditStaffModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODAL 6: TAMBAH PRODUK / ITEM KANTIN & KOPERASI                       -->
     <!-- ===================================================================== -->
     <div id="add-product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
@@ -1075,15 +1170,94 @@
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
                         <select id="prod-new-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
-                            <option value="kantin">Kantin</option>
-                            <option value="koperasi">Koperasi & Kitab</option>
-                            <option value="tagihan">Syahriah / SPP</option>
+                            <!-- Diisi dinamis oleh JavaScript -->
                         </select>
                     </div>
                 </div>
                 <div class="pt-2 flex justify-end gap-2">
                     <button type="button" onclick="closeAddProductModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
                     <button type="submit" class="bg-pesantren-600 hover:bg-pesantren-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Simpan Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6B: KELOLA / EDIT KATEGORI KASIR POS                            -->
+    <!-- ===================================================================== -->
+    <div id="manage-categories-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-800">Edit Kategori Kasir POS</h3>
+                <button onclick="closeManageCategoriesModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddCategory(event)" class="flex gap-2">
+                <input type="text" id="new-category-name" required placeholder="Nama kategori baru (misal: Laundry)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold">Tambah</button>
+            </form>
+            <div id="category-manage-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto">
+                <!-- Diisi JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6C: KELOLA / EDIT SESI KEGIATAN ABSENSI                         -->
+    <!-- ===================================================================== -->
+    <div id="manage-sessions-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-800">Edit Sesi Kegiatan Pondok</h3>
+                <button onclick="closeManageSessionsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddSession(event)" class="flex gap-2">
+                <input type="text" id="new-session-name" required placeholder="Tambah sesi kegiatan baru..." class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs">
+                <button type="submit" class="px-4 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold">Tambah</button>
+            </form>
+            <div id="session-manage-list" class="divide-y divide-slate-100 max-h-60 overflow-y-auto">
+                <!-- Diisi JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6D: EDIT LOG KEHADIRAN SANTRI                                   -->
+    <!-- ===================================================================== -->
+    <div id="edit-absensi-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-800">Edit Log Kehadiran Santri</h3>
+                <button onclick="closeEditAbsensiModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleSaveEditAbsensi(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="edit-absensi-index">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Santri</label>
+                    <input type="text" id="edit-absensi-santri" readonly class="w-full px-3.5 py-2 rounded-xl bg-slate-100 border border-slate-200 text-xs font-bold text-slate-700">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Sesi Kegiatan Pondok</label>
+                    <select id="edit-absensi-session" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-semibold">
+                        <!-- Diisi dinamis -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Status Kehadiran</label>
+                    <select id="edit-absensi-status" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-xs font-bold">
+                        <option value="Hadir">Hadir</option>
+                        <option value="Terlambat">Terlambat</option>
+                        <option value="Izin / Sakit">Izin / Sakit</option>
+                    </select>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditAbsensiModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold">Simpan Perubahan</button>
                 </div>
             </form>
         </div>
@@ -1171,6 +1345,7 @@
     </script>
     <script>
         const STORAGE_KEY = 'ekts_pesantren_v2_db';
+        const SESSION_KEY = 'ekts_pesantren_active_staff';
         const CLOUD_CFG_KEY = 'ekts_pesantren_cloud_cfg';
         const IDB_NAME = 'EKTS_Pesantren_Permanent_DB';
         const IDB_STORE = 'state_store';
@@ -1282,27 +1457,25 @@
                 pin: '123456',
                 status: 'Aktif',
                 avatar: 'https://placehold.co/150x180/065f46/fbbf24?text=ZA'
-            },
-            {
-                id: 4,
-                nis: '2026004',
-                qrCode: 'KTS-2026004',
-                name: 'Bilal Al-Habsyi',
-                asrama: 'Al-Farabi 03',
-                kelas: '3 Ulya',
-                wali: 'Bpk. H. Lukman (Pati)',
-                waliWa: '6281555667788',
-                balance: 180000,
-                dailyLimit: 30000,
-                spentToday: 0,
-                lastSpentDate: new Date().toISOString().slice(0, 10),
-                pin: '123456',
-                status: 'Diblokir',
-                avatar: 'https://placehold.co/150x180/065f46/fbbf24?text=BA'
             }
         ];
 
-        // 3. DATA ITEM KASIR AWAL
+        // 3. DATA KATEGORI & ITEM KASIR AWAL
+        const initialPosCategories = [
+            { id: 'kantin', name: 'Kantin' },
+            { id: 'koperasi', name: 'Koperasi & Kitab' },
+            { id: 'tagihan', name: 'Syahriah / SPP' }
+        ];
+
+        const initialAbsensiSessions = [
+            'Masuk Sekolah Formal (MTs / MA)',
+            'Sholat Subuh Berjamaah',
+            'Sholat Maghrib & Isya Berjamaah',
+            "Ngaji Kitab Kuning Ba'da Subuh",
+            'Madrasah Diniyah Sore',
+            'Apel Malam & Cek Kamar Asrama'
+        ];
+
         const initialPosProducts = [
             { id: 101, name: 'Nasi Soto Ayam Kantin', price: 8000, category: 'kantin', icon: 'fa-bowl-food' },
             { id: 102, name: 'Paket Lauk & Sayur', price: 7000, category: 'kantin', icon: 'fa-utensils' },
@@ -1317,6 +1490,7 @@
 
         const initialTransactions = [
             {
+                timestamp: Date.now() - 3600 * 1000 * 2,
                 time: 'Hari ini, 07:15',
                 santriName: 'Muhammad Farhan Al-Fatih',
                 nis: '2026001',
@@ -1326,6 +1500,7 @@
                 balanceAfter: 250000
             },
             {
+                timestamp: Date.now() - 3600 * 1000 * 26,
                 time: 'Kemarin, 16:30',
                 santriName: 'Aisyah Humaira Az-Zahra',
                 nis: '2026002',
@@ -1358,15 +1533,18 @@
         // STATE UTAMA APLIKASI
         let staffAccounts = [];
         let santriList = [];
+        let posCategories = [];
         let posProducts = [];
+        let absensiSessions = [];
         let transactionHistory = [];
         let absensiLogs = [];
 
         let currentStaff = null;
-        let activeSantriId = 1;
+        let activeSantriId = null; // Awal masuk dalam mode siaga scan (null)
         let previewSantriId = 1;
         let currentTab = 'pos';
         let currentCategory = 'all';
+        let currentReportPeriod = 'all';
         let walletMode = 'topup';
         let pendingPinPurpose = 'pos';
         let uploadedNewPhotoUrl = '';
@@ -1429,7 +1607,9 @@
             if (!parsed) return false;
             staffAccounts = Array.isArray(parsed.staffAccounts) && parsed.staffAccounts.length ? parsed.staffAccounts : JSON.parse(JSON.stringify(initialStaffAccounts));
             santriList = Array.isArray(parsed.santriList) && parsed.santriList.length ? parsed.santriList : JSON.parse(JSON.stringify(initialSantriList));
+            posCategories = Array.isArray(parsed.posCategories) && parsed.posCategories.length ? parsed.posCategories : JSON.parse(JSON.stringify(initialPosCategories));
             posProducts = Array.isArray(parsed.posProducts) && parsed.posProducts.length ? parsed.posProducts : JSON.parse(JSON.stringify(initialPosProducts));
+            absensiSessions = Array.isArray(parsed.absensiSessions) && parsed.absensiSessions.length ? parsed.absensiSessions : JSON.parse(JSON.stringify(initialAbsensiSessions));
             transactionHistory = Array.isArray(parsed.transactionHistory) ? parsed.transactionHistory : JSON.parse(JSON.stringify(initialTransactions));
             absensiLogs = Array.isArray(parsed.absensiLogs) ? parsed.absensiLogs : JSON.parse(JSON.stringify(initialAbsensi));
             if (parsed.updatedAt) lastSyncTimestamp = parsed.updatedAt;
@@ -1456,7 +1636,9 @@
             if (!loaded) {
                 staffAccounts = JSON.parse(JSON.stringify(initialStaffAccounts));
                 santriList = JSON.parse(JSON.stringify(initialSantriList));
+                posCategories = JSON.parse(JSON.stringify(initialPosCategories));
                 posProducts = JSON.parse(JSON.stringify(initialPosProducts));
+                absensiSessions = JSON.parse(JSON.stringify(initialAbsensiSessions));
                 transactionHistory = JSON.parse(JSON.stringify(initialTransactions));
                 absensiLogs = JSON.parse(JSON.stringify(initialAbsensi));
                 saveDatabaseToStorage();
@@ -1471,7 +1653,9 @@
                 updatedAt: nowTs,
                 staffAccounts,
                 santriList,
+                posCategories,
                 posProducts,
+                absensiSessions,
                 transactionHistory,
                 absensiLogs
             };
@@ -1710,17 +1894,20 @@
         }
 
         function getActiveSantri() {
-            return santriList.find(s => s.id === activeSantriId) || santriList[0];
+            if (!activeSantriId) return null;
+            return santriList.find(s => s.id === activeSantriId) || null;
         }
 
         function refreshAllViews() {
             if (!santriList.length) return;
-            if (!santriList.some(s => s.id === activeSantriId)) activeSantriId = santriList[0].id;
+            if (activeSantriId && !santriList.some(s => s.id === activeSantriId)) activeSantriId = null;
             if (!santriList.some(s => s.id === previewSantriId)) previewSantriId = santriList[0].id;
 
             renderActiveSantriBanner();
+            renderPosCategories();
             renderProducts();
             renderCart();
+            renderAbsensiSessions();
             renderAbsensiTable();
             populateTopupSelect();
             renderSantriTable();
@@ -1731,30 +1918,32 @@
         }
 
         // =====================================================================
-        // 1. LOGIN & OTORISASI PERANGKAT HP PETUGAS
+        // 1. LOGIN & OTORISASI PERANGKAT HP PETUGAS (DENGAN INGAT SAYA)
         // =====================================================================
         function handleStaffLogin(event) {
             event.preventDefault();
             const username = document.getElementById('login-username').value.trim().toLowerCase();
             const pin = document.getElementById('login-pin').value.trim();
+            const rememberMe = document.getElementById('login-remember-me').checked;
 
-            const staff = staffAccounts.find(u => u.username.toLowerCase() === username && u.pin === pin);
-            if (!staff) {
-                showToast('Login Gagal', 'ID Petugas atau PIN 4-digit tidak sesuai.', 'error');
+            const matched = staffAccounts.find(u => u.username.toLowerCase() === username && u.pin === pin);
+            if (!matched) {
+                showToast('Login Gagal', 'Username atau PIN HP petugas tidak cocok.', 'error');
                 return;
             }
-            loginSuccess(staff);
+            loginSuccess(matched, false, rememberMe);
         }
 
-        function quickLogin(username, pin) {
-            document.getElementById('login-username').value = username;
-            document.getElementById('login-pin').value = pin;
-            const staff = staffAccounts.find(u => u.username === username && u.pin === pin);
-            if (staff) loginSuccess(staff);
-        }
-
-        function loginSuccess(staff) {
+        function loginSuccess(staff, isAutoRestore = false, rememberMe = true) {
             currentStaff = staff;
+            try {
+                if (rememberMe) {
+                    localStorage.setItem(SESSION_KEY, JSON.stringify({ username: staff.username, remember: true }));
+                } else {
+                    localStorage.removeItem(SESSION_KEY);
+                }
+            } catch (e) {}
+
             document.getElementById('login-screen').classList.add('hidden');
             document.getElementById('main-app').classList.remove('hidden');
             document.getElementById('header-staff-info').textContent = `${staff.name} (${staff.roleLabel}) • ${staff.device}`;
@@ -1770,12 +1959,23 @@
             });
 
             refreshAllViews();
-            switchTab(staff.defaultTab || staff.allowedTabs[0]);
-            showToast(`Selamat Bertugas, ${staff.name}`, `Akses ${staff.roleLabel} aktif.`);
+            const savedTab = localStorage.getItem(SESSION_KEY + '_tab');
+            const targetTab = (isAutoRestore && savedTab && staff.allowedTabs.includes(savedTab))
+                ? savedTab
+                : (staff.defaultTab || staff.allowedTabs[0]);
+            switchTab(targetTab);
+
+            if (!isAutoRestore) {
+                showToast(`Selamat Bertugas, ${staff.name}`, `Akses ${staff.roleLabel} aktif.`);
+            }
         }
 
         function logoutStaff() {
             currentStaff = null;
+            try {
+                localStorage.removeItem(SESSION_KEY);
+                localStorage.removeItem(SESSION_KEY + '_tab');
+            } catch (e) {}
             closeQrScannerModal();
             document.getElementById('main-app').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
@@ -1789,6 +1989,9 @@
                 return;
             }
             currentTab = tabName;
+            try {
+                localStorage.setItem(SESSION_KEY + '_tab', tabName);
+            } catch (e) {}
             document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
             const activeSec = document.getElementById(`tab-${tabName}`);
             if (activeSec) activeSec.classList.remove('hidden');
@@ -1805,11 +2008,32 @@
         }
 
         // =====================================================================
-        // 2. BANNER SANTRI AKTIF & INFO WHATSAPP WALI
+        // 2. BANNER SANTRI AKTIF / MODE SIAGA SCAN & INFO WHATSAPP WALI
         // =====================================================================
+        function clearScannedSantri() {
+            activeSantriId = null;
+            renderActiveSantriBanner();
+            showToast('Mode Siaga Scan', 'Sesi kartu ditutup. Silakan pindai KTS berikutnya.', 'info');
+        }
+
         function renderActiveSantriBanner() {
+            const standbyEl = document.getElementById('banner-scan-standby');
+            const detectedEl = document.getElementById('banner-santri-detected');
             const s = getActiveSantri();
-            if (!s) return;
+
+            if (!s) {
+                standbyEl.classList.remove('hidden');
+                standbyEl.classList.add('flex');
+                detectedEl.classList.add('hidden');
+                detectedEl.classList.remove('flex');
+                return;
+            }
+
+            standbyEl.classList.add('hidden');
+            standbyEl.classList.remove('flex');
+            detectedEl.classList.remove('hidden');
+            detectedEl.classList.add('flex');
+
             document.getElementById('active-santri-avatar').src = s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS';
             document.getElementById('active-santri-name').textContent = s.name;
             document.getElementById('active-santri-meta').textContent = `NIS: ${s.nis} • Asrama ${s.asrama} • Kelas ${s.kelas}`;
@@ -1830,28 +2054,101 @@
 
         function sendWhatsAppBalanceInfo() {
             const s = getActiveSantri();
-            if (!s) return;
+            if (!s) {
+                showToast('Belum Ada KTS Dipindai', 'Silakan scan kartu santri terlebih dahulu.', 'error');
+                return;
+            }
             const phone = (s.waliWa || '').replace(/[^0-9]/g, '');
             if (!phone) {
                 showToast('Nomor WA Kosong', 'Nomor WhatsApp wali santri belum diisi.', 'error');
                 return;
             }
-            const text = encodeURIComponent(`Assalamu'alaikum Wr. Wb. Bapak/Ibu ${s.wali},\n\nInformasi Saldo E-KTS PP. Al-Hikmah:\n• Nama Santri: *${s.name}*\n• NIS: ${s.nis}\n• Sisa Saldo KTS: *${formatRupiah(s.balance)}*\n• Limit Jajan Harian: ${formatRupiah(s.dailyLimit)}\n\nTerima kasih.`);
+            const text = encodeURIComponent(`Assalamu'alaikum Wr. Wb. Bapak/Ibu ${s.wali},\n\nInformasi Saldo E-KTS PP. Miftahul Hidayah Kobar:\n• Nama Santri: *${s.name}*\n• NIS: ${s.nis}\n• Sisa Saldo KTS: *${formatRupiah(s.balance)}*\n• Limit Jajan Harian: ${formatRupiah(s.dailyLimit)}\n\nTerima kasih.`);
             window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
         }
 
         // =====================================================================
-        // 3. KASIR POS & PEMBAYARAN NON-TUNAI KTS
+        // 3. KASIR POS, EDIT KATEGORI & PEMBAYARAN NON-TUNAI KTS
         // =====================================================================
-        function filterProducts(category, btnEl) {
-            currentCategory = category;
-            document.querySelectorAll('.pos-cat-btn').forEach(b => {
-                b.className = 'pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
-            });
-            if (btnEl) {
-                btnEl.className = 'pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pesantren-600 text-white';
+        function renderPosCategories() {
+            const filterContainer = document.getElementById('pos-category-filters');
+            if (filterContainer) {
+                const allBtn = `<button onclick="filterProducts('all')" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${currentCategory === 'all' ? 'bg-pesantren-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">Semua</button>`;
+                const catBtns = posCategories.map(c => `
+                    <button onclick="filterProducts('${c.id}')" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold ${currentCategory === c.id ? 'bg-pesantren-600 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">${c.name}</button>
+                `).join('');
+                filterContainer.innerHTML = allBtn + catBtns;
             }
+
+            const prodSelect = document.getElementById('prod-new-category');
+            if (prodSelect) {
+                prodSelect.innerHTML = posCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+            }
+        }
+
+        function filterProducts(category) {
+            currentCategory = category;
+            renderPosCategories();
             renderProducts();
+        }
+
+        function openManageCategoriesModal() {
+            renderCategoryManageList();
+            document.getElementById('manage-categories-modal').classList.remove('hidden');
+            document.getElementById('manage-categories-modal').classList.add('flex');
+        }
+
+        function closeManageCategoriesModal() {
+            document.getElementById('manage-categories-modal').classList.add('hidden');
+            document.getElementById('manage-categories-modal').classList.remove('flex');
+        }
+
+        function renderCategoryManageList() {
+            const list = document.getElementById('category-manage-list');
+            if (!list) return;
+            list.innerHTML = posCategories.map((c, idx) => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <input type="text" value="${c.name}" onchange="renameCategory(${idx}, this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800">
+                    ${posCategories.length > 1 ? `
+                        <button onclick="deleteCategory(${idx})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs transition flex items-center justify-center">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function handleAddCategory(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-category-name').value.trim();
+            if (!name) return;
+            const id = name.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString().slice(-3);
+            posCategories.push({ id, name });
+            saveDatabaseToStorage();
+            renderPosCategories();
+            renderCategoryManageList();
+            document.getElementById('new-category-name').value = '';
+            showToast('Kategori Ditambahkan', `Kategori "${name}" berhasil dibuat.`);
+        }
+
+        function renameCategory(index, newName) {
+            const trimmed = newName.trim();
+            if (!trimmed || !posCategories[index]) return;
+            posCategories[index].name = trimmed;
+            saveDatabaseToStorage();
+            renderPosCategories();
+            showToast('Kategori Diperbarui', `Nama kategori diubah menjadi "${trimmed}".`);
+        }
+
+        function deleteCategory(index) {
+            const removed = posCategories[index];
+            posCategories.splice(index, 1);
+            if (currentCategory === removed.id) currentCategory = 'all';
+            saveDatabaseToStorage();
+            renderPosCategories();
+            renderProducts();
+            renderCategoryManageList();
+            showToast('Kategori Dihapus', `Kategori "${removed.name}" telah dihapus.`, 'info');
         }
 
         function renderProducts() {
@@ -2000,7 +2297,11 @@
                 return;
             }
             const s = getActiveSantri();
-            if (!s) return;
+            if (!s) {
+                showToast('Scan Kartu KTS Dulu', 'Pindai QR Code KTS santri sebelum melakukan pembayaran.', 'error');
+                openQrScannerModal('pos');
+                return;
+            }
 
             if (s.status !== 'Aktif') {
                 showToast('Kartu Diblokir', `KTS atas nama ${s.name} sedang diblokir.`, 'error');
@@ -2047,6 +2348,7 @@
             const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
             transactionHistory.unshift({
+                timestamp: Date.now(),
                 time: `Hari ini, ${nowTime}`,
                 santriName: s.name,
                 nis: s.nis,
@@ -2062,36 +2364,105 @@
             showToast('Pembayaran Berhasil', `Terpotong ${formatRupiah(total)} dari KTS ${s.name}.`);
         }
 
-        // =====================================================================
-        // 4. VERIFIKASI PIN MODAL (POS & TARIK TUNAI)
-        // =====================================================================
         function closePinModal() {
             document.getElementById('pin-modal').classList.add('hidden');
             document.getElementById('pin-modal').classList.remove('flex');
         }
 
         function verifyPinAndPay() {
-            const enteredPin = document.getElementById('santri-pin-input').value.trim();
-            const targetSantri = pendingPinPurpose === 'withdraw'
-                ? santriList.find(s => s.id === parseInt(document.getElementById('topup-santri-select').value, 10))
-                : getActiveSantri();
-
-            if (!targetSantri || enteredPin !== targetSantri.pin) {
-                showToast('PIN Salah', 'PIN 6-digit KTS santri tidak cocok.', 'error');
+            const inputPin = document.getElementById('santri-pin-input').value.trim();
+            if (pendingPinPurpose === 'withdraw') {
+                const selectId = parseInt(document.getElementById('topup-santri-select').value, 10);
+                const s = santriList.find(item => item.id === selectId);
+                if (!s || inputPin !== s.pin) {
+                    showToast('PIN Salah', 'PIN 6-digit santri tidak sesuai.', 'error');
+                    return;
+                }
+                closePinModal();
+                executeWalletTransaction();
                 return;
             }
 
-            closePinModal();
-            if (pendingPinPurpose === 'withdraw') {
-                executeWalletTransaction();
-            } else {
-                completePosPayment();
+            const s = getActiveSantri();
+            if (!s || inputPin !== s.pin) {
+                showToast('PIN Salah', 'PIN 6-digit santri tidak sesuai.', 'error');
+                return;
             }
+            closePinModal();
+            completePosPayment();
         }
 
         // =====================================================================
-        // 5. ABSENSI KEGIATAN PONDOK VIA QR KTS
+        // 5. ABSENSI KEGIATAN PONDOK, EDIT SESI & EDIT LOG KEHADIRAN
         // =====================================================================
+        function renderAbsensiSessions() {
+            const sel = document.getElementById('absensi-session-select');
+            if (sel) {
+                const prev = sel.value;
+                sel.innerHTML = absensiSessions.map(s => `<option value="${s}" ${s === prev ? 'selected' : ''}>${s}</option>`).join('');
+            }
+            const editSel = document.getElementById('edit-absensi-session');
+            if (editSel) {
+                editSel.innerHTML = absensiSessions.map(s => `<option value="${s}">${s}</option>`).join('');
+            }
+        }
+
+        function openManageSessionsModal() {
+            renderSessionManageList();
+            document.getElementById('manage-sessions-modal').classList.remove('hidden');
+            document.getElementById('manage-sessions-modal').classList.add('flex');
+        }
+
+        function closeManageSessionsModal() {
+            document.getElementById('manage-sessions-modal').classList.add('hidden');
+            document.getElementById('manage-sessions-modal').classList.remove('flex');
+        }
+
+        function renderSessionManageList() {
+            const list = document.getElementById('session-manage-list');
+            if (!list) return;
+            list.innerHTML = absensiSessions.map((sess, idx) => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <input type="text" value="${sess}" onchange="renameAbsensiSession(${idx}, this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800">
+                    ${absensiSessions.length > 1 ? `
+                        <button onclick="deleteAbsensiSession(${idx})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs transition flex items-center justify-center">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function handleAddSession(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-session-name').value.trim();
+            if (!name) return;
+            absensiSessions.push(name);
+            saveDatabaseToStorage();
+            renderAbsensiSessions();
+            renderSessionManageList();
+            document.getElementById('new-session-name').value = '';
+            showToast('Sesi Ditambahkan', `Sesi "${name}" siap digunakan.`);
+        }
+
+        function renameAbsensiSession(index, newName) {
+            const trimmed = newName.trim();
+            if (!trimmed || !absensiSessions[index]) return;
+            absensiSessions[index] = trimmed;
+            saveDatabaseToStorage();
+            renderAbsensiSessions();
+            showToast('Sesi Diperbarui', `Nama sesi kegiatan telah diubah.`);
+        }
+
+        function deleteAbsensiSession(index) {
+            const removed = absensiSessions[index];
+            absensiSessions.splice(index, 1);
+            saveDatabaseToStorage();
+            renderAbsensiSessions();
+            renderSessionManageList();
+            showToast('Sesi Dihapus', `Sesi "${removed}" telah dihapus.`, 'info');
+        }
+
         function setAbsensiStatus(status) {
             selectedAbsensiStatus = status;
             document.querySelectorAll('.abs-status-btn').forEach(btn => {
@@ -2124,7 +2495,55 @@
         }
 
         function recordAbsensiForActiveSantri() {
-            recordAbsensiForSantri(getActiveSantri());
+            const s = getActiveSantri();
+            if (!s) {
+                showToast('Belum Ada KTS Dipindai', 'Silakan pindai QR Code KTS santri terlebih dahulu.', 'error');
+                openQrScannerModal('absensi');
+                return;
+            }
+            recordAbsensiForSantri(s);
+        }
+
+        function openEditAbsensiModal(index) {
+            const log = absensiLogs[index];
+            if (!log) return;
+            renderAbsensiSessions();
+            document.getElementById('edit-absensi-index').value = index;
+            document.getElementById('edit-absensi-santri').value = `${log.santriName} (NIS: ${log.nis})`;
+            const editSel = document.getElementById('edit-absensi-session');
+            if (!absensiSessions.includes(log.session)) {
+                editSel.innerHTML += `<option value="${log.session}">${log.session}</option>`;
+            }
+            editSel.value = log.session;
+            document.getElementById('edit-absensi-status').value = log.status;
+
+            document.getElementById('edit-absensi-modal').classList.remove('hidden');
+            document.getElementById('edit-absensi-modal').classList.add('flex');
+        }
+
+        function closeEditAbsensiModal() {
+            document.getElementById('edit-absensi-modal').classList.add('hidden');
+            document.getElementById('edit-absensi-modal').classList.remove('flex');
+        }
+
+        function handleSaveEditAbsensi(event) {
+            event.preventDefault();
+            const idx = parseInt(document.getElementById('edit-absensi-index').value, 10);
+            if (!absensiLogs[idx]) return;
+            absensiLogs[idx].session = document.getElementById('edit-absensi-session').value;
+            absensiLogs[idx].status = document.getElementById('edit-absensi-status').value;
+            saveDatabaseToStorage();
+            renderAbsensiTable();
+            closeEditAbsensiModal();
+            showToast('Kehadiran Diperbarui', `Log kehadiran ${absensiLogs[idx].santriName} berhasil diedit.`);
+        }
+
+        function deleteAbsensiLog(index) {
+            absensiLogs.splice(index, 1);
+            saveDatabaseToStorage();
+            renderAbsensiTable();
+            updateDatabaseStats();
+            showToast('Log Dihapus', 'Catatan kehadiran santri dihapus.', 'info');
         }
 
         function renderAbsensiTable() {
@@ -2142,7 +2561,7 @@
             document.getElementById('stat-absensi-telat').textContent = telat;
             document.getElementById('stat-absensi-izin').textContent = izin;
 
-            tbody.innerHTML = absensiLogs.map(log => {
+            tbody.innerHTML = absensiLogs.map((log, idx) => {
                 const badgeClass = log.status === 'Hadir'
                     ? 'bg-emerald-100 text-emerald-800'
                     : log.status === 'Terlambat'
@@ -2157,39 +2576,28 @@
                         </td>
                         <td class="p-3.5 text-xs font-medium text-slate-700">${log.session}</td>
                         <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${log.status}</span></td>
+                        <td class="p-3.5 text-right space-x-1">
+                            <button onclick="openEditAbsensiModal(${idx})" title="Edit Kehadiran" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs transition">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                            <button onclick="deleteAbsensiLog(${idx})" title="Hapus Log" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs transition">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </td>
                     </tr>
                 `;
             }).join('');
         }
 
         // =====================================================================
-        // 6. TOP-UP SALDO & TARIK TUNAI KTS
+        // 6. KELOLA SALDO (TOP-UP & TARIK TUNAI)
         // =====================================================================
-        function populateTopupSelect() {
-            const sel = document.getElementById('topup-santri-select');
-            if (!sel) return;
-            sel.innerHTML = santriList.map(s => `
-                <option value="${s.id}" ${s.id === activeSantriId ? 'selected' : ''}>${s.name} (${s.nis}) - ${formatRupiah(s.balance)}</option>
-            `).join('');
-        }
-
-        function syncTopupSelect() {
-            const val = parseInt(document.getElementById('topup-santri-select').value, 10);
-            if (val) {
-                activeSantriId = val;
-                renderActiveSantriBanner();
-            }
-        }
-
-        function setTopupAmount(val) {
-            document.getElementById('topup-amount').value = val;
-        }
-
         function switchWalletMode(mode) {
             walletMode = mode;
             const topupBtn = document.getElementById('mode-topup-btn');
             const withdrawBtn = document.getElementById('mode-withdraw-btn');
             const methodLabel = document.getElementById('wallet-method-label');
+            const methodSelect = document.getElementById('topup-method');
             const amountLabel = document.getElementById('wallet-amount-label');
             const pinBox = document.getElementById('withdraw-pin-box');
             const submitBtn = document.getElementById('wallet-submit-btn');
@@ -2198,6 +2606,11 @@
                 topupBtn.className = 'py-2.5 rounded-xl text-xs font-bold bg-pesantren-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
                 withdrawBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
                 methodLabel.textContent = 'Metode Setoran';
+                methodSelect.innerHTML = `
+                    <option value="Tunai Loket Bendahara">Tunai Loket Bendahara</option>
+                    <option value="Transfer Virtual Account Wali">Transfer Virtual Account Wali</option>
+                    <option value="Transfer QRIS Pondok">Transfer QRIS Pondok</option>
+                `;
                 amountLabel.textContent = 'Nominal Top-Up (Rp)';
                 pinBox.classList.add('hidden');
                 pinBox.classList.remove('flex');
@@ -2206,7 +2619,12 @@
             } else {
                 withdrawBtn.className = 'py-2.5 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-sm transition flex items-center justify-center gap-1.5';
                 topupBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
-                methodLabel.textContent = 'Keperluan Penarikan';
+                methodLabel.textContent = 'Keterangan Penarikan';
+                methodSelect.innerHTML = `
+                    <option value="Uang Saku Tunai Santri">Uang Saku Tunai Santri</option>
+                    <option value="Keperluan Izin Pulang / Berobat">Keperluan Izin Pulang / Berobat</option>
+                    <option value="Penutupan / Sisa Saldo">Penutupan / Sisa Saldo</option>
+                `;
                 amountLabel.textContent = 'Nominal Tarik Tunai (Rp)';
                 pinBox.classList.remove('hidden');
                 pinBox.classList.add('flex');
@@ -2215,28 +2633,48 @@
             }
         }
 
-        function processWalletAction() {
-            const santriId = parseInt(document.getElementById('topup-santri-select').value, 10);
-            const s = santriList.find(item => item.id === santriId);
-            const amount = parseInt(document.getElementById('topup-amount').value, 10);
+        function populateTopupSelect() {
+            const sel = document.getElementById('topup-santri-select');
+            if (!sel) return;
+            const currentVal = sel.value;
+            sel.innerHTML = santriList.map(s => `<option value="${s.id}">${s.name} (${s.nis}) - ${formatRupiah(s.balance)}</option>`).join('');
+            if (activeSantriId && santriList.some(s => s.id === activeSantriId)) {
+                sel.value = activeSantriId;
+            } else if (currentVal && santriList.some(s => String(s.id) === String(currentVal))) {
+                sel.value = currentVal;
+            }
+        }
 
+        function syncTopupSelect() {
+            const id = parseInt(document.getElementById('topup-santri-select').value, 10);
+            if (id) {
+                activeSantriId = id;
+                renderActiveSantriBanner();
+            }
+        }
+
+        function setTopupAmount(val) {
+            document.getElementById('topup-amount').value = val;
+        }
+
+        function processWalletAction() {
+            const selectId = parseInt(document.getElementById('topup-santri-select').value, 10);
+            const s = santriList.find(item => item.id === selectId);
+            const amount = parseInt(document.getElementById('topup-amount').value, 10);
             if (!s || !amount || amount < 1000) {
-                showToast('Data Tidak Lengkap', 'Pilih santri dan masukkan nominal minimal Rp 1.000.', 'error');
+                showToast('Nominal Tidak Valid', 'Masukkan nominal minimal Rp 1.000.', 'error');
                 return;
             }
 
             if (walletMode === 'withdraw') {
-                if (s.status !== 'Aktif') {
-                    showToast('Kartu Diblokir', 'Kartu santri sedang diblokir.', 'error');
-                    return;
-                }
                 if (s.balance < amount) {
-                    showToast('Saldo Tidak Mencukupi', `Saldo ${s.name} hanya ${formatRupiah(s.balance)}.`, 'error');
+                    showToast('Saldo Tidak Mencukupi', `Saldo ${s.name} saat ini hanya ${formatRupiah(s.balance)}.`, 'error');
                     return;
                 }
-                if (document.getElementById('withdraw-require-pin').checked) {
+                const reqPin = document.getElementById('withdraw-require-pin').checked;
+                if (reqPin) {
                     pendingPinPurpose = 'withdraw';
-                    document.getElementById('pin-modal-subtitle').textContent = `Verifikasi PIN Tarik Tunai ${s.name}`;
+                    document.getElementById('pin-modal-subtitle').textContent = `Verifikasi PIN Tarik Tunai ${s.name} (${formatRupiah(amount)})`;
                     document.getElementById('santri-pin-input').value = '';
                     document.getElementById('pin-modal').classList.remove('hidden');
                     document.getElementById('pin-modal').classList.add('flex');
@@ -2244,13 +2682,12 @@
                     return;
                 }
             }
-
             executeWalletTransaction();
         }
 
         function executeWalletTransaction() {
-            const santriId = parseInt(document.getElementById('topup-santri-select').value, 10);
-            const s = santriList.find(item => item.id === santriId);
+            const selectId = parseInt(document.getElementById('topup-santri-select').value, 10);
+            const s = santriList.find(item => item.id === selectId);
             const amount = parseInt(document.getElementById('topup-amount').value, 10);
             const method = document.getElementById('topup-method').value;
             const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
@@ -2258,6 +2695,7 @@
             if (walletMode === 'topup') {
                 s.balance += amount;
                 transactionHistory.unshift({
+                    timestamp: Date.now(),
                     time: `Hari ini, ${nowTime}`,
                     santriName: s.name,
                     nis: s.nis,
@@ -2270,6 +2708,7 @@
             } else {
                 s.balance -= amount;
                 transactionHistory.unshift({
+                    timestamp: Date.now(),
                     time: `Hari ini, ${nowTime}`,
                     santriName: s.name,
                     nis: s.nis,
@@ -2287,14 +2726,13 @@
         }
 
         // =====================================================================
-        // 7. DATABASE SANTRI, FOTO WAJAH, EDIT, EXCEL & PRATINJAU KTS
+        // 7. DATABASE SANTRI, FOTO WAJAH, EDIT SANTRI & CETAK KTS
         // =====================================================================
         function handlePhotoUpload(event, previewImgId) {
             const file = event.target.files[0];
             if (!file) return;
             const reader = new FileReader();
             reader.onload = function(e) {
-                // Kompres gambar agar ringan disimpan di localStorage & Firestore
                 const img = new Image();
                 img.onload = function() {
                     const canvas = document.createElement('canvas');
@@ -2304,8 +2742,7 @@
                     canvas.height = img.height * scale;
                     const ctx = canvas.getContext('2d');
                     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
-
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.78);
                     document.getElementById(previewImgId).src = compressedDataUrl;
                     if (previewImgId === 'new-photo-preview') uploadedNewPhotoUrl = compressedDataUrl;
                     if (previewImgId === 'edit-photo-preview') uploadedEditPhotoUrl = compressedDataUrl;
@@ -2318,47 +2755,60 @@
         function renderSantriTable() {
             const tbody = document.getElementById('santri-table-body');
             if (!tbody) return;
-            const keyword = (document.getElementById('santri-search-input')?.value || '').toLowerCase();
+            const query = (document.getElementById('santri-search-input')?.value || '').trim().toLowerCase();
 
             const filtered = santriList.filter(s =>
-                s.name.toLowerCase().includes(keyword) ||
-                s.nis.toLowerCase().includes(keyword) ||
-                s.asrama.toLowerCase().includes(keyword)
+                s.name.toLowerCase().includes(query) ||
+                s.nis.toLowerCase().includes(query) ||
+                s.asrama.toLowerCase().includes(query)
             );
 
-            tbody.innerHTML = filtered.map(s => {
-                const statusBadge = s.status === 'Aktif'
-                    ? 'bg-emerald-100 text-emerald-800'
-                    : 'bg-rose-100 text-rose-800';
-                return `
-                    <tr class="hover:bg-slate-50/80 ${s.id === previewSantriId ? 'bg-emerald-50/40' : ''}">
-                        <td class="p-3.5">
-                            <div class="flex items-center gap-2.5">
-                                <img src="${s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS'}" alt="${s.name}" class="w-9 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
-                                <div>
-                                    <p class="font-bold text-xs text-slate-800">${s.name}</p>
-                                    <p class="font-mono text-[11px] text-slate-500">NIS: ${s.nis}</p>
-                                </div>
+            tbody.innerHTML = filtered.map(s => `
+                <tr class="hover:bg-slate-50/80 ${s.id === previewSantriId ? 'bg-emerald-50/40' : ''}">
+                    <td class="p-3.5">
+                        <div class="flex items-center gap-2.5">
+                            <img src="${s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KT'}" class="w-9 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                            <div>
+                                <p class="font-bold text-xs text-slate-800">${s.name}</p>
+                                <p class="font-mono text-[11px] text-slate-500">NIS: ${s.nis}</p>
                             </div>
-                        </td>
-                        <td class="p-3.5 text-xs text-slate-600">${s.asrama}<br><span class="text-[11px] text-slate-400">${s.kelas}</span></td>
-                        <td class="p-3.5 font-display font-bold text-xs text-pesantren-700">${formatRupiah(s.balance)}</td>
-                        <td class="p-3.5">
-                            <button onclick="toggleSantriStatus(${s.id})" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${statusBadge}" title="Klik untuk ubah status aktif/blokir">
-                                ${s.status}
-                            </button>
-                        </td>
-                        <td class="p-3.5 text-right space-x-1">
-                            <button onclick="renderCardPreview(${s.id})" title="Pratinjau Kartu KTS" class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs transition">
-                                <i class="fa-solid fa-id-card"></i>
-                            </button>
-                            <button onclick="openEditSantriModal(${s.id})" title="Edit Data Santri" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs transition">
-                                <i class="fa-solid fa-pen"></i>
-                            </button>
-                        </td>
-                    </tr>
-                `;
-            }).join('');
+                        </div>
+                    </td>
+                    <td class="p-3.5 text-xs text-slate-600">
+                        <p class="font-semibold">${s.asrama}</p>
+                        <p class="text-[11px] text-slate-400">${s.kelas}</p>
+                    </td>
+                    <td class="p-3.5 font-display font-bold text-xs text-pesantren-700">${formatRupiah(s.balance)}</td>
+                    <td class="p-3.5">
+                        <button onclick="toggleSantriStatus(${s.id})" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${s.status === 'Aktif' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                            ${s.status}
+                        </button>
+                    </td>
+                    <td class="p-3.5 text-right space-x-1">
+                        <button onclick="selectPreviewSantri(${s.id})" title="Lihat Kartu KTS" class="p-2 rounded-lg bg-pesantren-50 hover:bg-pesantren-600 text-pesantren-700 hover:text-white text-xs transition">
+                            <i class="fa-solid fa-id-card"></i>
+                        </button>
+                        <button onclick="openEditSantriModal(${s.id})" title="Edit Data Santri" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs transition">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function selectPreviewSantri(id) {
+            previewSantriId = id;
+            renderSantriTable();
+            renderCardPreview(id);
+        }
+
+        function toggleSantriStatus(id) {
+            const s = santriList.find(item => item.id === id);
+            if (!s) return;
+            s.status = s.status === 'Aktif' ? 'Diblokir' : 'Aktif';
+            saveDatabaseToStorage();
+            refreshAllViews();
+            showToast('Status KTS Diubah', `Kartu ${s.name} sekarang berstatus ${s.status}.`, 'info');
         }
 
         function renderCardPreview(id) {
@@ -2366,7 +2816,7 @@
             if (!s) return;
             previewSantriId = s.id;
 
-            document.getElementById('kts-card-photo').src = s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS';
+            document.getElementById('kts-card-photo').src = s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KT';
             document.getElementById('kts-card-name').textContent = s.name;
             document.getElementById('kts-card-nis').textContent = `NIS: ${s.nis}`;
             document.getElementById('kts-card-asrama').textContent = `${s.asrama} • ${s.kelas}`;
@@ -2377,32 +2827,88 @@
                 qrBox.innerHTML = '';
                 try {
                     new QRCode(qrBox, {
-                        text: String(s.qrCode || `KTS-${s.nis}`).slice(0, 64),
+                        text: s.qrCode || `KTS-${s.nis}`,
                         width: 68,
                         height: 68,
                         colorDark: '#022c22',
                         colorLight: '#ffffff',
                         correctLevel: QRCode.CorrectLevel.M
                     });
-                } catch (qrErr) {
-                    console.warn('QR render warning:', qrErr);
+                } catch (err) {
+                    console.warn('QR render warning:', err);
                 }
             }
-            renderSantriTable();
         }
 
-        function toggleSantriStatus(id) {
-            const s = santriList.find(item => item.id === id);
-            if (!s) return;
-            s.status = s.status === 'Aktif' ? 'Diblokir' : 'Aktif';
-            saveDatabaseToStorage();
-            refreshAllViews();
-            showToast('Status Kartu Diubah', `KTS ${s.name} sekarang berstatus ${s.status}.`, 'info');
+        function populateSantriFormDropdowns() {
+            const uniqueAsrama = [...new Set(santriList.map(s => s.asrama).filter(Boolean))];
+            const uniqueKelas = [...new Set(santriList.map(s => s.kelas).filter(Boolean))];
+            const uniqueWali = [];
+            const seenWali = new Set();
+            santriList.forEach(s => {
+                if (s.wali && s.wali !== '-' && !seenWali.has(s.wali)) {
+                    seenWali.add(s.wali);
+                    uniqueWali.push({ wali: s.wali, waliWa: s.waliWa || '' });
+                }
+            });
+
+            const asramaSel = document.getElementById('new-asrama-select');
+            const asramaList = document.getElementById('datalist-asrama');
+            if (asramaSel) {
+                asramaSel.innerHTML = `<option value="">-- Scroll / Pilih Asrama (${uniqueAsrama.length}) --</option>` +
+                    uniqueAsrama.map(a => `<option value="${a}">${a}</option>`).join('');
+            }
+            if (asramaList) {
+                asramaList.innerHTML = uniqueAsrama.map(a => `<option value="${a}">`).join('');
+            }
+
+            const kelasSel = document.getElementById('new-kelas-select');
+            const kelasList = document.getElementById('datalist-kelas');
+            if (kelasSel) {
+                kelasSel.innerHTML = `<option value="">-- Scroll / Pilih Kelas (${uniqueKelas.length}) --</option>` +
+                    uniqueKelas.map(k => `<option value="${k}">${k}</option>`).join('');
+            }
+            if (kelasList) {
+                kelasList.innerHTML = uniqueKelas.map(k => `<option value="${k}">`).join('');
+            }
+
+            const waliSel = document.getElementById('new-wali-select');
+            const waliList = document.getElementById('datalist-wali');
+            if (waliSel) {
+                waliSel.innerHTML = `<option value="">-- Scroll / Pilih Wali yang Ada (${uniqueWali.length}) --</option>` +
+                    uniqueWali.map((w, i) => `<option value="${i}">${w.wali}</option>`).join('');
+                waliSel.dataset.waliData = JSON.stringify(uniqueWali);
+            }
+            if (waliList) {
+                waliList.innerHTML = uniqueWali.map(w => `<option value="${w.wali}">`).join('');
+            }
+        }
+
+        function syncQuickFillSelect(selectId, targetInputId) {
+            const val = document.getElementById(selectId).value;
+            if (val) {
+                document.getElementById(targetInputId).value = val;
+            }
+        }
+
+        function syncQuickFillWali() {
+            const sel = document.getElementById('new-wali-select');
+            const idx = sel.value;
+            if (idx === '') return;
+            try {
+                const list = JSON.parse(sel.dataset.waliData || '[]');
+                const item = list[parseInt(idx, 10)];
+                if (item) {
+                    document.getElementById('new-wali').value = item.wali;
+                    if (item.waliWa) document.getElementById('new-wa').value = item.waliWa;
+                }
+            } catch (e) {}
         }
 
         function openAddSantriModal() {
             uploadedNewPhotoUrl = '';
             document.getElementById('new-photo-preview').src = 'https://placehold.co/150x180/065f46/fbbf24?text=FOTO';
+            populateSantriFormDropdowns();
             document.getElementById('add-santri-modal').classList.remove('hidden');
             document.getElementById('add-santri-modal').classList.add('flex');
         }
@@ -2614,11 +3120,21 @@
 
         function exportHistoryToExcel() {
             if (!window.XLSX) return;
-            const ws = XLSX.utils.json_to_sheet(transactionHistory);
+            const filtered = getFilteredTransactions();
+            const rows = filtered.map(tx => ({
+                Waktu: tx.time,
+                NIS: tx.nis,
+                Nama_Santri: tx.santriName,
+                Keterangan: tx.desc,
+                Jenis: tx.type,
+                Nominal: tx.amount,
+                Saldo_Akhir: tx.balanceAfter
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Keuangan_KTS');
-            XLSX.writeFile(wb, `Laporan_Keuangan_KTS_${new Date().toISOString().slice(0, 10)}.xlsx`);
-            showToast('Export Laporan Berhasil', 'File Excel mutasi keuangan telah diunduh.');
+            XLSX.utils.book_append_sheet(wb, ws, 'Rekapan_Keuangan_KTS');
+            XLSX.writeFile(wb, `Rekapan_Keuangan_${currentReportPeriod.toUpperCase()}_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('Export Laporan Berhasil', 'File Excel rekapan keuangan telah diunduh.');
         }
 
         function exportAbsensiToExcel() {
@@ -2631,8 +3147,37 @@
         }
 
         // =====================================================================
-        // 9. RIWAYAT MUTASI KEUANGAN
+        // 9. RIWAYAT MUTASI & REKAPAN LAPORAN (HARI / MINGGU / BULAN / TAHUN)
         // =====================================================================
+        function setReportPeriod(period, btnEl) {
+            currentReportPeriod = period;
+            document.querySelectorAll('.report-period-btn').forEach(b => {
+                b.className = 'report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            if (btnEl) {
+                btnEl.className = 'report-period-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pesantren-600 text-white';
+            }
+            renderHistoryTable();
+        }
+
+        function getFilteredTransactions() {
+            if (currentReportPeriod === 'all') return transactionHistory;
+            const now = new Date();
+            const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+            const startOfWeek = startOfDay - (now.getDay() * 86400000);
+            const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+            const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
+
+            return transactionHistory.filter(tx => {
+                const ts = tx.timestamp || (tx.time && tx.time.startsWith('Hari ini') ? Date.now() : 0);
+                if (currentReportPeriod === 'daily') return ts >= startOfDay;
+                if (currentReportPeriod === 'weekly') return ts >= startOfWeek;
+                if (currentReportPeriod === 'monthly') return ts >= startOfMonth;
+                if (currentReportPeriod === 'yearly') return ts >= startOfYear;
+                return true;
+            });
+        }
+
         function renderHistoryTable() {
             const tbody = document.getElementById('history-table-body');
             if (!tbody) return;
@@ -2640,7 +3185,37 @@
             const totalCirculating = santriList.reduce((sum, s) => sum + (Number(s.balance) || 0), 0);
             document.getElementById('total-circulating-balance').textContent = formatRupiah(totalCirculating);
 
-            tbody.innerHTML = transactionHistory.map(tx => {
+            const filtered = getFilteredTransactions();
+            const periodLabels = {
+                all: 'Semua Waktu',
+                daily: 'Rekapan Hari Ini',
+                weekly: 'Rekapan Minggu Ini',
+                monthly: 'Rekapan Bulan Ini',
+                yearly: 'Rekapan Tahun Ini'
+            };
+
+            let sumCredit = 0;
+            let sumDebit = 0;
+            filtered.forEach(tx => {
+                if (tx.type === 'Kredit') sumCredit += Number(tx.amount) || 0;
+                else sumDebit += Number(tx.amount) || 0;
+            });
+
+            const creditEl = document.getElementById('report-total-credit');
+            const debitEl = document.getElementById('report-total-debit');
+            const titleEl = document.getElementById('report-table-title');
+            const countEl = document.getElementById('report-tx-count');
+            if (creditEl) creditEl.textContent = formatRupiah(sumCredit);
+            if (debitEl) debitEl.textContent = formatRupiah(sumDebit);
+            if (titleEl) titleEl.textContent = `Rincian Transaksi (${periodLabels[currentReportPeriod] || 'Semua Waktu'})`;
+            if (countEl) countEl.textContent = `${filtered.length} transaksi tercatat`;
+
+            if (!filtered.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-xs text-slate-400">Belum ada mutasi transaksi pada periode ini.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(tx => {
                 const isCredit = tx.type === 'Kredit';
                 return `
                     <tr class="hover:bg-slate-50/80">
@@ -2679,35 +3254,85 @@
                     <td class="p-3.5 text-xs font-semibold text-pesantren-700">${st.roleLabel}</td>
                     <td class="p-3.5 text-xs text-slate-600">${st.device}</td>
                     <td class="p-3.5 font-mono text-xs font-bold text-slate-700">${st.pin}</td>
-                    <td class="p-3.5 text-right">
+                    <td class="p-3.5 text-right space-x-1">
+                        <button onclick="openEditStaffModal(${idx})" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs transition" title="Edit Petugas">
+                            <i class="fa-solid fa-pen"></i>
+                        </button>
                         ${st.username !== 'superadmin' ? `
                             <button onclick="deleteStaffAccount(${idx})" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs transition" title="Hapus Petugas">
                                 <i class="fa-solid fa-trash"></i>
                             </button>
-                        ` : '<span class="text-[10px] text-slate-400 font-semibold">Utama</span>'}
+                        ` : '<span class="text-[10px] text-slate-400 font-semibold ml-1">Utama</span>'}
                     </td>
                 </tr>
             `).join('');
         }
 
         function openAddStaffModal() {
-            document.getElementById('add-staff-modal').classList.remove('hidden');
-            document.getElementById('add-staff-modal').classList.add('flex');
+// ... existing code ... -->
+            saveDatabaseToStorage();
+            renderStaffTable();
+            updateDatabaseStats();
+            closeAddStaffModal();
+            event.target.reset();
+            showToast('Petugas Ditambahkan', `Akun @${username} siap digunakan untuk login HP.`);
         }
 
-        function closeAddStaffModal() {
-            document.getElementById('add-staff-modal').classList.add('hidden');
-            document.getElementById('add-staff-modal').classList.remove('flex');
+        function openEditStaffModal(index) {
+            const st = staffAccounts[index];
+            if (!st) return;
+
+            document.getElementById('staff-edit-index').value = index;
+            document.getElementById('staff-edit-name').value = st.name;
+            document.getElementById('staff-edit-username').value = st.username;
+            document.getElementById('staff-edit-pin').value = st.pin;
+            document.getElementById('staff-edit-device').value = st.device;
+
+            const usernameInput = document.getElementById('staff-edit-username');
+            const roleSelect = document.getElementById('staff-edit-role');
+
+            // Petakan roleLabel ke value dropdown
+            const labelToRole = {
+                'Superadmin': 'superadmin',
+                'Bendahara': 'bendahara',
+                'Kasir Kantin': 'kasir',
+                'Keamanan & Guru': 'keamanan'
+            };
+            roleSelect.value = labelToRole[st.roleLabel] || 'kasir';
+
+            // Kunci username & peran superadmin utama agar tidak terkunci keluar
+            if (st.username === 'superadmin') {
+                usernameInput.readOnly = true;
+                usernameInput.classList.add('bg-slate-100', 'text-slate-500');
+                roleSelect.disabled = true;
+            } else {
+                usernameInput.readOnly = false;
+                usernameInput.classList.remove('bg-slate-100', 'text-slate-500');
+                roleSelect.disabled = false;
+            }
+
+            document.getElementById('edit-staff-modal').classList.remove('hidden');
+            document.getElementById('edit-staff-modal').classList.add('flex');
         }
 
-        function handleAddStaff(event) {
+        function closeEditStaffModal() {
+            document.getElementById('edit-staff-modal').classList.add('hidden');
+            document.getElementById('edit-staff-modal').classList.remove('flex');
+        }
+
+        function handleEditStaff(event) {
             event.preventDefault();
-            const username = document.getElementById('staff-new-username').value.trim().toLowerCase();
-            if (staffAccounts.some(u => u.username === username)) {
+            const idx = parseInt(document.getElementById('staff-edit-index').value, 10);
+            const st = staffAccounts[idx];
+            if (!st) return;
+
+            const newUsername = document.getElementById('staff-edit-username').value.trim().toLowerCase();
+            if (staffAccounts.some((u, i) => i !== idx && u.username.toLowerCase() === newUsername)) {
                 showToast('Username Sudah Ada', 'Gunakan username login yang berbeda.', 'error');
                 return;
             }
-            const role = document.getElementById('staff-new-role').value;
+
+            const role = document.getElementById('staff-edit-role').value;
             const roleConfigs = {
                 kasir: { roleLabel: 'Kasir Kantin', allowedTabs: ['pos', 'history'], defaultTab: 'pos' },
                 bendahara: { roleLabel: 'Bendahara', allowedTabs: ['topup', 'history'], defaultTab: 'topup' },
@@ -2716,22 +3341,31 @@
             };
             const cfg = roleConfigs[role] || roleConfigs.kasir;
 
-            staffAccounts.push({
-                username,
-                pin: document.getElementById('staff-new-pin').value.trim(),
-                name: document.getElementById('staff-new-name').value.trim(),
-                roleLabel: cfg.roleLabel,
-                device: document.getElementById('staff-new-device').value.trim(),
-                allowedTabs: cfg.allowedTabs,
-                defaultTab: cfg.defaultTab
-            });
+            const oldUsername = st.username;
+            st.name = document.getElementById('staff-edit-name').value.trim();
+            st.username = newUsername;
+            st.pin = document.getElementById('staff-edit-pin').value.trim();
+            st.device = document.getElementById('staff-edit-device').value.trim();
+            st.roleLabel = cfg.roleLabel;
+            st.allowedTabs = cfg.allowedTabs;
+            st.defaultTab = cfg.defaultTab;
+
+            // Perbarui header & sesi aktif jika akun yang diedit sedang login
+            if (currentStaff && currentStaff.username.toLowerCase() === oldUsername.toLowerCase()) {
+                currentStaff = st;
+                document.getElementById('header-staff-info').textContent = `${st.name} (${st.roleLabel}) • ${st.device}`;
+                try {
+                    const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                    if (savedSession) {
+                        localStorage.setItem(SESSION_KEY, JSON.stringify({ username: st.username, remember: true }));
+                    }
+                } catch (e) {}
+            }
 
             saveDatabaseToStorage();
             renderStaffTable();
-            updateDatabaseStats();
-            closeAddStaffModal();
-            event.target.reset();
-            showToast('Petugas Ditambahkan', `Akun @${username} siap digunakan untuk login HP.`);
+            closeEditStaffModal();
+            showToast('Petugas Diperbarui', `Data akun ${st.name} (@${st.username}) berhasil disimpan.`);
         }
 
         function deleteStaffAccount(index) {
@@ -2793,7 +3427,9 @@
         function resetDemoDatabase() {
             staffAccounts = JSON.parse(JSON.stringify(initialStaffAccounts));
             santriList = JSON.parse(JSON.stringify(initialSantriList));
+            posCategories = JSON.parse(JSON.stringify(initialPosCategories));
             posProducts = JSON.parse(JSON.stringify(initialPosProducts));
+            absensiSessions = JSON.parse(JSON.stringify(initialAbsensiSessions));
             transactionHistory = JSON.parse(JSON.stringify(initialTransactions));
             absensiLogs = JSON.parse(JSON.stringify(initialAbsensi));
             saveDatabaseToStorage();
@@ -2921,6 +3557,18 @@
         window.addEventListener('DOMContentLoaded', async () => {
             await loadDatabaseFromStorage();
             refreshAllViews();
+
+            // Pulihkan sesi login petugas secara otomatis saat halaman di-refresh
+            try {
+                const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+                if (savedSession && savedSession.username) {
+                    const matchedStaff = staffAccounts.find(u => u.username.toLowerCase() === savedSession.username.toLowerCase());
+                    if (matchedStaff) {
+                        loginSuccess(matchedStaff, true);
+                    }
+                }
+            } catch (e) {}
+
             if (typeof window.initCloudSyncIfConfigured === 'function') {
                 window.initCloudSyncIfConfigured();
             }
