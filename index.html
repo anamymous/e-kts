@@ -251,7 +251,7 @@
                         <!-- Input Nominal Bebas -->
                         <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                             <div class="flex-1">
-                                <label class="block text-xs font-semibold text-slate-500 mb-1">Input Nominal Belanja Manual (Rp)</label>
+                                <label id="custom-pos-label" class="block text-xs font-semibold text-slate-500 mb-1">Input Nominal Belanja Manual (Rp) — Kategori: Semua (Kantin)</label>
                                 <input type="number" id="custom-pos-amount" placeholder="Contoh: 12000" min="500" step="500" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-500">
                             </div>
                             <div class="sm:pt-5">
@@ -1919,8 +1919,6 @@
                 const { initializeApp, getAuth, signInAnonymously, getFirestore, doc, setDoc, onSnapshot } = window.FirebaseSDK;
                 const app = initializeApp(firebaseConfig, 'ekts-cloud-' + Date.now());
 
-                // Coba login anonim jika Authentication sudah diaktifkan di Firebase Console;
-                // jika belum diaktifkan (auth/configuration-not-found), tetap lanjutkan koneksi Firestore.
                 try {
                     const auth = getAuth(app);
                     await signInAnonymously(auth);
@@ -1969,19 +1967,16 @@
 
         window.initCloudSyncIfConfigured = async function() {
             try {
-                // 1. Cek konfigurasi yang ditanam langsung di dalam kode (DEFAULT_FIREBASE_CONFIG)
                 if (typeof DEFAULT_FIREBASE_CONFIG !== 'undefined' && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
                     const pId = (typeof DEFAULT_PONDOK_ID !== 'undefined' && DEFAULT_PONDOK_ID) ? DEFAULT_PONDOK_ID : 'default-pondok';
                     await connectToFirebaseCloud(pId, DEFAULT_FIREBASE_CONFIG, true);
                     return;
                 }
-                // 2. Cek environment variable bawaan (jika dijalankan di pratinjau)
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
                     const envConfig = JSON.parse(__firebase_config);
                     await connectToFirebaseCloud('default-pondok', envConfig, true);
                     return;
                 }
-                // 3. Cek konfigurasi manual yang tersimpan di perangkat
                 const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null');
                 if (saved && saved.firebaseConfig && saved.pondokId) {
                     await connectToFirebaseCloud(saved.pondokId, saved.firebaseConfig, false);
@@ -2096,7 +2091,6 @@
             document.getElementById('main-app').classList.remove('hidden');
             document.getElementById('header-staff-info').textContent = `${staff.name} (${staff.roleLabel}) • ${staff.device}`;
 
-            // Atur visibilitas tab berdasarkan hak akses peran
             document.querySelectorAll('.nav-tab-btn').forEach(btn => {
                 const tabKey = btn.getAttribute('data-tab');
                 if (staff.allowedTabs.includes(tabKey)) {
@@ -2232,134 +2226,55 @@
             if (prodSelect) {
                 prodSelect.innerHTML = posCategories.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
             }
+
+            const customLabel = document.getElementById('custom-pos-label');
+            if (customLabel) {
+                const activeCatObj = posCategories.find(c => c.id === currentCategory);
+                const labelText = activeCatObj ? `Bayar ${activeCatObj.name}` : 'Belanja Manual Kantin';
+                customLabel.textContent = `Input Nominal Manual (Rp) — Otomatis: "${labelText}"`;
+            }
         }
 
-        function filterProducts(category) {
-            currentCategory = category;
+        function filterProducts(catId) {
+            currentCategory = catId;
             renderPosCategories();
             renderProducts();
-        }
-
-        function openManageCategoriesModal() {
-            renderCategoryManageList();
-            document.getElementById('manage-categories-modal').classList.remove('hidden');
-            document.getElementById('manage-categories-modal').classList.add('flex');
-        }
-
-        function closeManageCategoriesModal() {
-            document.getElementById('manage-categories-modal').classList.add('hidden');
-            document.getElementById('manage-categories-modal').classList.remove('flex');
-        }
-
-        function renderCategoryManageList() {
-            const list = document.getElementById('category-manage-list');
-            if (!list) return;
-            list.innerHTML = posCategories.map((c, idx) => `
-                <div class="py-2.5 flex items-center justify-between gap-2">
-                    <input type="text" value="${c.name}" onchange="renameCategory(${idx}, this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800">
-                    ${posCategories.length > 1 ? `
-                        <button onclick="deleteCategory(${idx})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs transition flex items-center justify-center">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    ` : ''}
-                </div>
-            `).join('');
-        }
-
-        function handleAddCategory(event) {
-            event.preventDefault();
-            const name = document.getElementById('new-category-name').value.trim();
-            if (!name) return;
-            const id = name.toLowerCase().replace(/[^a-z0-9]/g, '_') + '_' + Date.now().toString().slice(-3);
-            posCategories.push({ id, name });
-            saveDatabaseToStorage();
-            renderPosCategories();
-            renderCategoryManageList();
-            document.getElementById('new-category-name').value = '';
-            showToast('Kategori Ditambahkan', `Kategori "${name}" berhasil dibuat.`);
-        }
-
-        function renameCategory(index, newName) {
-            const trimmed = newName.trim();
-            if (!trimmed || !posCategories[index]) return;
-            posCategories[index].name = trimmed;
-            saveDatabaseToStorage();
-            renderPosCategories();
-            showToast('Kategori Diperbarui', `Nama kategori diubah menjadi "${trimmed}".`);
-        }
-
-        function deleteCategory(index) {
-            const removed = posCategories[index];
-            posCategories.splice(index, 1);
-            if (currentCategory === removed.id) currentCategory = 'all';
-            saveDatabaseToStorage();
-            renderPosCategories();
-            renderProducts();
-            renderCategoryManageList();
-            showToast('Kategori Dihapus', `Kategori "${removed.name}" telah dihapus.`, 'info');
         }
 
         function renderProducts() {
             const grid = document.getElementById('pos-product-grid');
             if (!grid) return;
+
             const filtered = currentCategory === 'all'
                 ? posProducts
                 : posProducts.filter(p => p.category === currentCategory);
 
-            grid.innerHTML = filtered.map(p => `
-                <div class="relative group bg-slate-50 hover:bg-pesantren-50 border border-slate-200/80 hover:border-pesantren-400 rounded-2xl p-3.5 transition flex flex-col justify-between">
-                    ${currentStaff && currentStaff.roleLabel === 'Superadmin' ? `
-                        <button onclick="deletePosProduct(${p.id})" title="Hapus Item" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 text-rose-500 hover:bg-rose-600 hover:text-white text-[10px] opacity-0 group-hover:opacity-100 transition flex items-center justify-center shadow-sm">
+            if (!filtered.length) {
+                grid.innerHTML = `<div class="col-span-full py-8 text-center text-xs text-slate-400">Belum ada item pada kategori ini. Klik <b>+ Item Baru</b> atau gunakan input nominal manual di bawah.</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const catObj = posCategories.find(c => c.id === p.category);
+                const catName = catObj ? catObj.name : p.category;
+                return `
+                    <div class="relative group bg-slate-50 hover:bg-emerald-50/70 border border-slate-200/80 hover:border-pesantren-400 rounded-2xl p-3.5 transition flex flex-col justify-between">
+                        <button type="button" onclick="deletePosProduct(${p.id})" title="Hapus Item" class="opacity-0 group-hover:opacity-100 absolute top-2 right-2 w-6 h-6 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-600 hover:text-white text-[10px] flex items-center justify-center transition">
                             <i class="fa-solid fa-trash"></i>
                         </button>
-                    ` : ''}
-                    <button type="button" onclick="addToCart(${p.id})" class="text-left w-full">
-                        <div class="w-9 h-9 rounded-xl bg-white text-pesantren-700 flex items-center justify-center text-sm shadow-sm mb-2.5">
-                            <i class="fa-solid ${p.icon || 'fa-bag-shopping'}"></i>
-                        </div>
-                        <p class="font-bold text-xs text-slate-800 line-clamp-2 leading-snug">${p.name}</p>
-                        <p class="font-display font-extrabold text-sm text-pesantren-700 mt-1.5">${formatRupiah(p.price)}</p>
-                    </button>
-                </div>
-            `).join('');
-        }
-
-        function openAddProductModal() {
-            document.getElementById('add-product-modal').classList.remove('hidden');
-            document.getElementById('add-product-modal').classList.add('flex');
-        }
-
-        function closeAddProductModal() {
-            document.getElementById('add-product-modal').classList.add('hidden');
-            document.getElementById('add-product-modal').classList.remove('flex');
-        }
-
-        function handleAddProduct(event) {
-            event.preventDefault();
-            const name = document.getElementById('prod-new-name').value.trim();
-            const price = parseInt(document.getElementById('prod-new-price').value, 10) || 0;
-            const category = document.getElementById('prod-new-category').value;
-            const iconMap = { kantin: 'fa-utensils', koperasi: 'fa-book', tagihan: 'fa-file-invoice-dollar' };
-
-            posProducts.push({
-                id: Date.now(),
-                name,
-                price,
-                category,
-                icon: iconMap[category] || 'fa-bag-shopping'
-            });
-            saveDatabaseToStorage();
-            renderProducts();
-            closeAddProductModal();
-            event.target.reset();
-            showToast('Item Ditambahkan', `${name} (${formatRupiah(price)}) siap dijual.`);
-        }
-
-        function deletePosProduct(id) {
-            posProducts = posProducts.filter(p => p.id !== id);
-            saveDatabaseToStorage();
-            renderProducts();
-            showToast('Item Dihapus', 'Produk telah dihapus dari daftar POS.', 'info');
+                        <button type="button" onclick="addToCart(${p.id})" class="text-left w-full flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="w-8 h-8 rounded-xl bg-white text-pesantren-700 border border-slate-200/70 flex items-center justify-center text-xs mb-2 shadow-xs">
+                                    <i class="fa-solid ${p.icon || 'fa-bag-shopping'}"></i>
+                                </div>
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${catName}</span>
+                                <h4 class="font-bold text-xs text-slate-800 leading-snug mt-0.5">${p.name}</h4>
+                            </div>
+                            <p class="font-display font-extrabold text-sm text-pesantren-700 mt-2">${formatRupiah(p.price)}</p>
+                        </button>
+                    </div>
+                `;
+            }).join('');
         }
 
         function addToCart(productId) {
@@ -2369,26 +2284,14 @@
             if (existing) {
                 existing.qty += 1;
             } else {
-                cart.push({ id: prod.id, name: prod.name, price: prod.price, category: prod.category, qty: 1 });
+                cart.push({
+                    id: prod.id,
+                    name: prod.name,
+                    price: prod.price,
+                    category: prod.category,
+                    qty: 1
+                });
             }
-            renderCart();
-        }
-
-        function addCustomAmountToCart() {
-            const input = document.getElementById('custom-pos-amount');
-            const val = parseInt(input.value, 10);
-            if (!val || val < 500) {
-                showToast('Nominal Tidak Valid', 'Masukkan nominal minimal Rp 500.', 'error');
-                return;
-            }
-            cart.push({
-                id: Date.now(),
-                name: 'Belanja Manual Kantin',
-                price: val,
-                category: 'kantin',
-                qty: 1
-            });
-            input.value = '';
             renderCart();
         }
 
@@ -2412,31 +2315,135 @@
             if (!container || !totalEl) return;
 
             if (!cart.length) {
-                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada item dipilih</p>`;
+                container.innerHTML = `<div class="py-8 text-center text-xs text-slate-400"><i class="fa-solid fa-basket-shopping text-2xl mb-2 block text-slate-300"></i>Keranjang belanja masih kosong</div>`;
                 totalEl.textContent = 'Rp 0';
                 return;
             }
 
             let total = 0;
             container.innerHTML = cart.map((item, idx) => {
-                const sub = item.price * item.qty;
-                total += sub;
+                const subtotal = item.price * item.qty;
+                total += subtotal;
                 return `
                     <div class="py-2.5 flex items-center justify-between gap-2">
-                        <div class="min-w-0">
-                            <p class="text-xs font-bold text-slate-800 truncate">${item.name}</p>
+                        <div class="min-w-0 flex-1">
+                            <p class="font-bold text-xs text-slate-800 truncate">${item.name}</p>
                             <p class="text-[11px] text-slate-500">${formatRupiah(item.price)} x ${item.qty}</p>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>
-                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
-                            <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>
+                            <button type="button" onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">-</button>
+                            <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                            <button type="button" onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-pesantren-100 hover:bg-pesantren-600 text-pesantren-700 hover:text-white text-xs font-bold">+</button>
                         </div>
                     </div>
                 `;
             }).join('');
 
             totalEl.textContent = formatRupiah(total);
+        }
+
+        function openAddProductModal() {
+            renderPosCategories();
+            if (currentCategory !== 'all') {
+                const sel = document.getElementById('prod-new-category');
+                if (sel) sel.value = currentCategory;
+            }
+            document.getElementById('add-product-modal').classList.remove('hidden');
+            document.getElementById('add-product-modal').classList.add('flex');
+        }
+
+        function closeAddProductModal() {
+            document.getElementById('add-product-modal').classList.add('hidden');
+            document.getElementById('add-product-modal').classList.remove('flex');
+        }
+
+        function handleAddProduct(event) {
+            event.preventDefault();
+            const name = document.getElementById('prod-new-name').value.trim();
+            const price = parseInt(document.getElementById('prod-new-price').value, 10);
+            const category = document.getElementById('prod-new-category').value;
+            if (!name || !price || price < 500) return;
+
+            posProducts.push({
+                id: Date.now(),
+                name,
+                price,
+                category,
+                icon: category === 'kantin' ? 'fa-utensils' : (category === 'koperasi' ? 'fa-book' : 'fa-receipt')
+            });
+            saveDatabaseToStorage();
+            renderProducts();
+            closeAddProductModal();
+            event.target.reset();
+            showToast('Item Ditambahkan', `${name} berhasil ditambahkan ke katalog kasir.`);
+        }
+
+        function deletePosProduct(id) {
+            posProducts = posProducts.filter(p => p.id !== id);
+            saveDatabaseToStorage();
+            renderProducts();
+            showToast('Item Dihapus', 'Produk telah dihapus dari daftar kasir.', 'info');
+        }
+
+        function openManageCategoriesModal() {
+            renderCategoryManageList();
+            document.getElementById('manage-categories-modal').classList.remove('hidden');
+            document.getElementById('manage-categories-modal').classList.add('flex');
+        }
+
+        function closeManageCategoriesModal() {
+            document.getElementById('manage-categories-modal').classList.add('hidden');
+            document.getElementById('manage-categories-modal').classList.remove('flex');
+        }
+
+        function renderCategoryManageList() {
+            const list = document.getElementById('category-manage-list');
+            if (!list) return;
+            list.innerHTML = posCategories.map((cat, idx) => `
+                <div class="py-2.5 flex items-center justify-between gap-2">
+                    <input type="text" value="${cat.name}" onchange="renamePosCategory(${idx}, this.value)" class="flex-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-semibold text-slate-800">
+                    ${posCategories.length > 1 ? `
+                        <button type="button" onclick="deletePosCategory(${idx})" class="w-8 h-8 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs transition flex items-center justify-center">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function handleAddCategory(event) {
+            event.preventDefault();
+            const name = document.getElementById('new-category-name').value.trim();
+            if (!name) return;
+            const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '_') + '_' + Date.now().toString().slice(-3);
+            posCategories.push({ id, name });
+            saveDatabaseToStorage();
+            renderPosCategories();
+            renderCategoryManageList();
+            document.getElementById('new-category-name').value = '';
+            showToast('Kategori Ditambahkan', `Kategori "${name}" siap digunakan.`);
+        }
+
+        function renamePosCategory(index, newName) {
+            const trimmed = newName.trim();
+            if (!trimmed || !posCategories[index]) return;
+            posCategories[index].name = trimmed;
+            saveDatabaseToStorage();
+            renderPosCategories();
+            renderProducts();
+            showToast('Kategori Diperbarui', `Nama kategori diubah menjadi "${trimmed}".`);
+        }
+
+        function deletePosCategory(index) {
+            const removed = posCategories[index];
+            if (!removed) return;
+            if (currentCategory === removed.id) currentCategory = 'all';
+            posCategories.splice(index, 1);
+            saveDatabaseToStorage();
+            renderPosCategories();
+            renderProducts();
+            renderCategoryManageList();
+            showToast('Kategori Dihapus', `Kategori "${removed.name}" telah dihapus.`, 'info');
         }
 
         function initiatePayment() {
@@ -2446,53 +2453,53 @@
             }
             const s = getActiveSantri();
             if (!s) {
-                showToast('Scan Kartu KTS Dulu', 'Pindai QR Code KTS santri sebelum melakukan pembayaran.', 'error');
+                showToast('Belum Ada KTS Dipindai', 'Silakan pindai QR Code KTS santri terlebih dahulu.', 'error');
                 openQrScannerModal('pos');
                 return;
             }
-
             if (s.status !== 'Aktif') {
-                showToast('Kartu Diblokir', `KTS atas nama ${s.name} sedang diblokir.`, 'error');
+                showToast('Kartu Diblokir', `Kartu KTS milik ${s.name} sedang berstatus diblokir.`, 'error');
                 return;
             }
 
             const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
             if (s.balance < total) {
-                showToast('Saldo Tidak Cukup', `Saldo ${s.name} hanya ${formatRupiah(s.balance)}.`, 'error');
+                showToast('Saldo Tidak Mencukupi', `Saldo ${s.name} (${formatRupiah(s.balance)}) kurang dari total tagihan (${formatRupiah(total)}).`, 'error');
                 return;
             }
 
-            // Cek limit jajan harian (kecuali tagihan Syahriah/SPP)
-            const jajanAmount = cart.filter(c => c.category !== 'tagihan').reduce((sum, item) => sum + item.price * item.qty, 0);
-            const sisaLimit = (s.dailyLimit || 0) - (s.spentToday || 0);
+            // Cek limit harian khusus belanja kantin/jajan (bukan Syahriah/SPP)
+            const jajanAmount = cart.filter(c => c.category === 'kantin').reduce((sum, item) => sum + item.price * item.qty, 0);
+            const sisaLimit = Math.max(0, (s.dailyLimit || 0) - (s.spentToday || 0));
             if (jajanAmount > 0 && jajanAmount > sisaLimit) {
-                showToast('Melebihi Limit Harian', `Sisa batas jajan harian ${s.name} hari ini adalah ${formatRupiah(sisaLimit)}.`, 'error');
+                showToast('Melebihi Limit Jajan Harian', `Sisa limit jajan ${s.name} hari ini tinggal ${formatRupiah(sisaLimit)}.`, 'error');
                 return;
             }
 
             const requirePin = document.getElementById('require-pin-toggle').checked;
             if (requirePin) {
                 pendingPinPurpose = 'pos';
-                document.getElementById('pin-modal-subtitle').textContent = `Verifikasi PIN ${s.name} (Default: ${s.pin})`;
+                document.getElementById('pin-modal-subtitle').textContent = `Verifikasi PIN ${s.name} • Tagihan ${formatRupiah(total)}`;
                 document.getElementById('santri-pin-input').value = '';
                 document.getElementById('pin-modal').classList.remove('hidden');
                 document.getElementById('pin-modal').classList.add('flex');
                 document.getElementById('santri-pin-input').focus();
-            } else {
-                completePosPayment();
+                return;
             }
+
+            completePosPayment();
         }
 
         function completePosPayment() {
             const s = getActiveSantri();
+            if (!s) return;
             const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-            const jajanAmount = cart.filter(c => c.category !== 'tagihan').reduce((sum, item) => sum + item.price * item.qty, 0);
+            const jajanAmount = cart.filter(c => c.category === 'kantin').reduce((sum, item) => sum + item.price * item.qty, 0);
 
             s.balance -= total;
             s.spentToday = (s.spentToday || 0) + jajanAmount;
-            s.lastSpentDate = new Date().toISOString().slice(0, 10);
 
-            const itemSummary = cart.map(c => `${c.name} (${c.qty}x)`).join(', ');
+            const descSummary = cart.map(c => `${c.name}${c.qty > 1 ? ' x' + c.qty : ''}`).join(', ');
             const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
 
             transactionHistory.unshift({
@@ -2500,7 +2507,7 @@
                 time: `Hari ini, ${nowTime}`,
                 santriName: s.name,
                 nis: s.nis,
-                desc: itemSummary,
+                desc: descSummary,
                 type: 'Debit',
                 amount: total,
                 balanceAfter: s.balance
@@ -2509,7 +2516,29 @@
             cart = [];
             saveDatabaseToStorage();
             refreshAllViews();
-            showToast('Pembayaran Berhasil', `Terpotong ${formatRupiah(total)} dari KTS ${s.name}.`);
+            showToast('Pembayaran Berhasil', `Saldo ${s.name} terpotong ${formatRupiah(total)}. Sisa: ${formatRupiah(s.balance)}`);
+        }
+
+        function addCustomAmountToCart() {
+            const input = document.getElementById('custom-pos-amount');
+            const val = parseInt(input.value, 10);
+            if (!val || val < 500) {
+                showToast('Nominal Tidak Valid', 'Masukkan nominal minimal Rp 500.', 'error');
+                return;
+            }
+            const activeCatObj = posCategories.find(c => c.id === currentCategory);
+            const itemName = activeCatObj ? `Bayar ${activeCatObj.name}` : 'Belanja Manual Kantin';
+            const itemCategory = activeCatObj ? activeCatObj.id : 'kantin';
+
+            cart.push({
+                id: Date.now(),
+                name: itemName,
+                price: val,
+                category: itemCategory,
+                qty: 1
+            });
+            input.value = '';
+            renderCart();
         }
 
         function closePinModal() {
@@ -3150,29 +3179,24 @@
             outCanvas.height = 480;
             const ctx = outCanvas.getContext('2d');
 
-            // Background putih bersih
             ctx.fillStyle = '#ffffff';
             ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
 
-            // Border hijau pesantren
             ctx.strokeStyle = '#064e3b';
             ctx.lineWidth = 8;
             ctx.strokeRect(8, 8, outCanvas.width - 16, outCanvas.height - 16);
 
-            // Header pondok
             ctx.fillStyle = '#064e3b';
             ctx.font = 'bold 16px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillText('PP. MIFTAHUL HIDAYAH KOBAR', 200, 42);
 
-            // Gambar QR Code
             if (qrCanvas) {
                 ctx.drawImage(qrCanvas, 60, 60, 280, 280);
             } else if (qrImg) {
                 ctx.drawImage(qrImg, 60, 60, 280, 280);
             }
 
-            // Nama & NIS di bawah QR
             ctx.fillStyle = '#0f172a';
             ctx.font = 'bold 18px sans-serif';
             ctx.fillText(s.name.slice(0, 28), 200, 382);
@@ -3222,20 +3246,6 @@
             if (val) {
                 document.getElementById(targetInputId).value = val;
             }
-        }
-
-        function syncQuickFillWali() {
-            const sel = document.getElementById('new-wali-select');
-            const idx = sel.value;
-            if (idx === '') return;
-            try {
-                const list = JSON.parse(sel.dataset.waliData || '[]');
-                const item = list[parseInt(idx, 10)];
-                if (item) {
-                    document.getElementById('new-wali').value = item.wali;
-                    if (item.waliWa) document.getElementById('new-wa').value = item.waliWa;
-                }
-            } catch (e) {}
         }
 
         function openAddSantriModal() {
@@ -3455,7 +3465,6 @@
             if (!window.XLSX) return;
             const filtered = getFilteredTransactions();
 
-            // 1. Urutkan rincian mutasi sesuai Nama Santri (A-Z), lalu waktu terbaru
             const sortedTx = [...filtered].sort((a, b) => {
                 const nameCmp = (a.santriName || '').localeCompare(b.santriName || '', 'id', { sensitivity: 'base' });
                 if (nameCmp !== 0) return nameCmp;
@@ -3473,7 +3482,6 @@
                 Saldo_Akhir: tx.balanceAfter
             }));
 
-            // 2. Sheet kedua: Rekapan Per Santri (juga urut Nama Santri A-Z)
             const recapList = buildSantriRecapList(filtered);
             const rowsRecap = recapList.map((r, i) => ({
                 No: i + 1,
@@ -3543,7 +3551,6 @@
             if (tStr.toLowerCase().startsWith('kemarin')) {
                 return now.getTime() - 86400000;
             }
-            // Cek pola tanggal DD/MM/YYYY atau YYYY-MM-DD
             const dmyMatch = tStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
             if (dmyMatch) {
                 return new Date(Number(dmyMatch[3]), Number(dmyMatch[2]) - 1, Number(dmyMatch[1])).getTime();
@@ -3560,7 +3567,6 @@
             if (currentReportPeriod === 'all') return transactionHistory;
             const now = new Date();
             const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-            // Awal minggu (Senin) atau 7 hari terakhir dalam minggu berjalan
             const dayOfWeek = now.getDay() === 0 ? 6 : now.getDay() - 1;
             const startOfWeek = startOfDay - (dayOfWeek * 86400000);
             const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
@@ -3578,7 +3584,6 @@
 
         function buildSantriRecapList(filteredTx) {
             const map = new Map();
-            // Masukkan semua santri aktif agar terlihat lengkap dan urut nama
             santriList.forEach(s => {
                 map.set(s.nis, {
                     nis: s.nis,
@@ -3649,7 +3654,6 @@
             if (titleEl) titleEl.textContent = `Rincian Transaksi (${periodLabels[currentReportPeriod] || 'Semua Waktu'})`;
             if (countEl) countEl.textContent = `${filtered.length} transaksi tercatat`;
 
-            // Render Tabel Rekapan Per Santri
             if (recapBody) {
                 const recapList = buildSantriRecapList(filtered);
                 recapBody.innerHTML = recapList.map(r => `
@@ -3787,7 +3791,6 @@
             const usernameInput = document.getElementById('staff-edit-username');
             const roleSelect = document.getElementById('staff-edit-role');
 
-            // Petakan roleLabel ke value dropdown
             const labelToRole = {
                 'Superadmin': 'superadmin',
                 'Bendahara': 'bendahara',
@@ -3796,7 +3799,6 @@
             };
             roleSelect.value = labelToRole[st.roleLabel] || 'kasir';
 
-            // Kunci username & peran superadmin utama agar tidak terkunci keluar
             if (st.username === 'superadmin') {
                 usernameInput.readOnly = true;
                 usernameInput.classList.add('bg-slate-100', 'text-slate-500');
@@ -3846,7 +3848,6 @@
             st.allowedTabs = cfg.allowedTabs;
             st.defaultTab = cfg.defaultTab;
 
-            // Perbarui header & sesi aktif jika akun yang diedit sedang login
             if (currentStaff && currentStaff.username.toLowerCase() === oldUsername.toLowerCase()) {
                 currentStaff = st;
                 document.getElementById('header-staff-info').textContent = `${st.name} (${st.roleLabel}) • ${st.device}`;
@@ -3890,7 +3891,8 @@
                 posProducts,
                 absensiSessions,
                 transactionHistory,
-                absensiLogs
+                absensiLogs,
+                ktsDesign
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -3948,7 +3950,6 @@
             };
             document.getElementById('scanner-mode-label').textContent = labels[scannerContext] || 'Arahkan kamera HP ke QR Code KTS';
 
-            // Isi daftar simulasi tap cepat
             const quickList = document.getElementById('quick-scan-list');
             quickList.innerHTML = santriList.map(s => `
                 <button type="button" onclick="handleScannedQrPayload('${s.qrCode || 'KTS-' + s.nis}')" class="p-2 rounded-xl bg-slate-50 hover:bg-pesantren-50 border border-slate-200 text-left transition flex items-center gap-2">
@@ -4021,7 +4022,6 @@
             activeSantriId = found.id;
             refreshAllViews();
 
-            // Tampilkan Modal Verifikasi Wajah Pemegang KTS
             document.getElementById('scan-verify-photo').src = found.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS';
             document.getElementById('scan-verify-name').textContent = found.name;
             document.getElementById('scan-verify-nis').textContent = `NIS: ${found.nis}`;
@@ -4057,7 +4057,6 @@
             await loadDatabaseFromStorage();
             refreshAllViews();
 
-            // Pulihkan sesi login petugas secara otomatis saat halaman di-refresh
             try {
                 const savedSession = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
                 if (savedSession && savedSession.username) {
