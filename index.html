@@ -74,16 +74,6 @@
             border-radius: 1rem !important;
             object-fit: cover !important;
         }
-        @media print {
-            body * { visibility: hidden; }
-            #kts-printable-area, #kts-printable-area * { visibility: visible; }
-            #kts-printable-area {
-                position: fixed;
-                left: 50%;
-                top: 20px;
-                transform: translateX(-50%);
-            }
-        }
     </style>
 </head>
 <body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen select-none">
@@ -521,24 +511,31 @@
                     <!-- Pratinjau Desain Kartu KTS Fisik + QR Code -->
                     <div class="space-y-4">
                         <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
-                            <div class="flex items-center justify-between mb-4">
+                            <div class="flex items-center justify-between mb-3">
                                 <h3 class="font-display font-bold text-base text-slate-800">Desain Kartu KTS</h3>
-                                <span class="text-xs text-slate-400">Siap Cetak PVC</span>
+                                <div class="flex items-center gap-1.5">
+                                    <button onclick="openKtsDesignModal()" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-pesantren-700 hover:text-white border border-emerald-200 text-[11px] font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-palette"></i> Edit Desain
+                                    </button>
+                                    <button onclick="openQrEditDownloadModal()" class="px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 text-[11px] font-bold transition flex items-center gap-1">
+                                        <i class="fa-solid fa-qrcode"></i> QR Code
+                                    </button>
+                                </div>
                             </div>
 
-                            <!-- KARTU KTS PRINTABLE -->
-                            <div id="kts-printable-area" class="kts-card-bg rounded-2xl p-5 text-white shadow-xl aspect-[1.58/1] flex flex-col justify-between border border-emerald-400/30">
+                            <!-- KARTU KTS PREVIEW -->
+                            <div id="kts-printable-area" class="kts-card-bg rounded-2xl p-5 text-white shadow-xl aspect-[1.58/1] flex flex-col justify-between border border-emerald-400/30 bg-cover bg-center">
                                 <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
                                     <div class="flex items-center gap-2">
                                         <div class="w-8 h-8 rounded-lg bg-gold-500 text-pesantren-950 flex items-center justify-center font-bold">
                                             <i class="fa-solid fa-mosque"></i>
                                         </div>
                                         <div>
-                                            <p class="text-[10px] uppercase tracking-widest text-gold-400 font-bold">Kartu Tanda Santri</p>
-                                            <p class="font-display font-bold text-[11px] leading-tight">PP. MIFTAHUL HIDAYAH KOBAR</p>
+                                            <p id="kts-card-subtitle" class="text-[10px] uppercase tracking-widest text-gold-400 font-bold">Kartu Tanda Santri</p>
+                                            <p id="kts-card-header-title" class="font-display font-bold text-[11px] leading-tight">PP. MIFTAHUL HIDAYAH KOBAR</p>
                                         </div>
                                     </div>
-                                    <span class="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-md">E-KTS QR</span>
+                                    <span id="kts-card-badge-text" class="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-md">E-KTS QR</span>
                                 </div>
 
                                 <div class="flex items-center justify-between gap-3 my-auto py-2">
@@ -559,19 +556,16 @@
                                 </div>
 
                                 <div class="flex items-center justify-between text-[10px] text-emerald-200 border-t border-white/15 pt-2">
-                                    <span>Scan QR via HP Petugas</span>
-                                    <span class="font-mono">VALID TH. 2026/2027</span>
+                                    <span id="kts-card-footer-left">Scan QR via HP Petugas</span>
+                                    <span id="kts-card-footer-right" class="font-mono">VALID TH. 2026/2027</span>
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-3 gap-2 mt-4">
+                            <div class="grid grid-cols-2 gap-2.5 mt-4">
                                 <button onclick="openEditSantriModal(previewSantriId)" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-pen-to-square"></i> Edit Data
                                 </button>
-                                <button onclick="window.print()" class="py-2.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
-                                    <i class="fa-solid fa-print"></i> Cetak KTS
-                                </button>
-                                <button onclick="simulateScanPreviewedCard()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                <button onclick="simulateScanPreviewedCard()" class="py-2.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
                                     <i class="fa-solid fa-qrcode"></i> Uji Scan
                                 </button>
                             </div>
@@ -616,6 +610,34 @@
                     </div>
                 </div>
 
+                <!-- REKAPAN PER SANTRI (SESUAI PERIODE TERPILIH) -->
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h4 class="font-display font-bold text-sm sm:text-base text-slate-800">Rekapan Transaksi Per Santri (Urut Abjad A–Z)</h4>
+                            <p class="text-xs text-slate-500">Ringkasan total pemasukan, pengeluaran, dan sisa saldo masing-masing santri pada periode terpilih</p>
+                        </div>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                                    <th class="p-3.5 font-bold">Nama Santri & NIS</th>
+                                    <th class="p-3.5 font-bold">Asrama / Kelas</th>
+                                    <th class="p-3.5 font-bold text-center">Jml Transaksi</th>
+                                    <th class="p-3.5 font-bold text-right">Total Kredit (Top-Up)</th>
+                                    <th class="p-3.5 font-bold text-right">Total Debit (Keluar)</th>
+                                    <th class="p-3.5 font-bold text-right">Saldo Saat Ini</th>
+                                </tr>
+                            </thead>
+                            <tbody id="santri-recap-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- RINCIAN MUTASI TRANSAKSI -->
                 <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
                     <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -623,7 +645,7 @@
                             <p id="report-tx-count" class="text-xs text-slate-500">0 transaksi tercatat</p>
                         </div>
                         <button onclick="exportHistoryToExcel()" class="px-3.5 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-file-excel"></i> Export Rekapan Excel
+                            <i class="fa-solid fa-file-excel"></i> Export Rekapan Excel (Urut Nama)
                         </button>
                     </div>
 
@@ -915,21 +937,7 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Santri</label>
-                        <select id="new-wali-select" onchange="syncQuickFillWali()" class="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-xs font-semibold text-slate-700 mb-1.5">
-                            <option value="">-- Scroll / Pilih Wali (Jika Kakak-Adik) --</option>
-                        </select>
-                        <input type="text" id="new-wali" list="datalist-wali" placeholder="Atau ketik nama wali baru..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm">
-                        <datalist id="datalist-wali"></datalist>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Wali (628xxx)</label>
-                        <input type="tel" id="new-wa" placeholder="Contoh: 6281234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono sm:mt-8">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Santri</label>
-                        <input type="text" id="new-wali" placeholder="Contoh: Bpk. H. Sulaiman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                        <input type="text" id="new-wali" placeholder="Masukkan nama wali santri..." class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Wali (628xxx)</label>
@@ -1316,6 +1324,127 @@
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MODAL 8: EDIT DESAIN GAMBAR & TEMA KARTU KTS                          -->
+    <!-- ===================================================================== -->
+    <div id="kts-design-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-emerald-100 text-pesantren-700 flex items-center justify-center">
+                        <i class="fa-solid fa-palette"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-800">Edit Desain Kartu KTS</h3>
+                        <p class="text-[11px] text-slate-500">Sesuaikan warna, teks, atau gambar background kartu</p>
+                    </div>
+                </div>
+                <button onclick="closeKtsDesignModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="handleSaveKtsDesign(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Tema Warna Kartu</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="selectKtsThemePreset('emerald')" class="kts-theme-btn p-2.5 rounded-xl border-2 border-pesantren-600 bg-emerald-900 text-white text-xs font-bold flex items-center gap-2" data-theme="emerald">
+                            <span class="w-4 h-4 rounded-full bg-amber-400"></span> Hijau Pesantren
+                        </button>
+                        <button type="button" onclick="selectKtsThemePreset('royal')" class="kts-theme-btn p-2.5 rounded-xl border border-slate-200 bg-blue-950 text-white text-xs font-bold flex items-center gap-2" data-theme="royal">
+                            <span class="w-4 h-4 rounded-full bg-sky-400"></span> Biru Kerajaan
+                        </button>
+                        <button type="button" onclick="selectKtsThemePreset('goldblack')" class="kts-theme-btn p-2.5 rounded-xl border border-slate-200 bg-slate-900 text-amber-300 text-xs font-bold flex items-center gap-2" data-theme="goldblack">
+                            <span class="w-4 h-4 rounded-full bg-amber-400"></span> Hitam Emas
+                        </button>
+                        <button type="button" onclick="selectKtsThemePreset('maroon')" class="kts-theme-btn p-2.5 rounded-xl border border-slate-200 bg-rose-950 text-white text-xs font-bold flex items-center gap-2" data-theme="maroon">
+                            <span class="w-4 h-4 rounded-full bg-amber-300"></span> Maroon Klasik
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Upload Gambar Background Kartu KTS (Opsional)</label>
+                    <div class="flex items-center gap-2">
+                        <label class="flex-1 py-2.5 px-3.5 rounded-xl bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 text-xs font-semibold text-slate-700 cursor-pointer text-center transition">
+                            <i class="fa-solid fa-image mr-1 text-pesantren-600"></i> Pilih Gambar Background (.JPG/.PNG)
+                            <input type="file" accept="image/*" onchange="handleKtsBgUpload(event)" class="hidden">
+                        </label>
+                        <button type="button" onclick="clearKtsCustomBg()" class="px-3 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold" title="Hapus Gambar Background">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Label Atas Kartu</label>
+                        <input type="text" id="design-subtitle" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Instansi / Pondok</label>
+                        <input type="text" id="design-header-title" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Teks Kaki Kiri</label>
+                        <input type="text" id="design-footer-left" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Teks Masa Berlaku (Kanan)</label>
+                        <input type="text" id="design-footer-right" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono">
+                    </div>
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeKtsDesignModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold shadow">Terapkan Desain KTS</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 9: EDIT & DOWNLOAD GAMBAR QR CODE SANTRI                        -->
+    <!-- ===================================================================== -->
+    <div id="qr-edit-download-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="flex items-center justify-between pb-2 border-b border-slate-100">
+                <h3 class="font-display font-bold text-base text-slate-800">Edit & Download QR Code</h3>
+                <button onclick="closeQrEditDownloadModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div>
+                <p id="qr-modal-santri-name" class="font-display font-bold text-sm text-slate-800">-</p>
+                <p id="qr-modal-santri-nis" class="font-mono text-xs text-slate-500">NIS: -</p>
+            </div>
+
+            <!-- Pratinjau QR Code Ukuran Besar -->
+            <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 inline-block mx-auto">
+                <div id="qr-modal-preview-box" class="bg-white p-2 rounded-xl shadow-sm"></div>
+            </div>
+
+            <div class="text-left space-y-2">
+                <label class="block text-xs font-bold text-slate-600">Edit Isi Teks / Kode QR Santri</label>
+                <div class="flex gap-2">
+                    <input type="text" id="qr-modal-code-input" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono font-bold text-slate-800">
+                    <button type="button" onclick="saveEditedSantriQrCode()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold">
+                        Simpan QR
+                    </button>
+                </div>
+                <p class="text-[10px] text-slate-400">Default standar sistem adalah <b>KTS-[NIS]</b> agar otomatis terbaca saat dipindai.</p>
+            </div>
+
+            <button type="button" onclick="downloadHighResQrPng()" class="w-full py-3 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-md flex items-center justify-center gap-2 transition">
+                <i class="fa-solid fa-download"></i> Download Gambar QR Code (.PNG)
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- TOAST NOTIFICATION (PENGGANTI ALERT)                                  -->
     <!-- ===================================================================== -->
     <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
@@ -1511,9 +1640,18 @@
             }
         ];
 
+        const initialKtsDesign = {
+            theme: 'emerald',
+            customBgUrl: '',
+            subtitle: 'Kartu Tanda Santri',
+            headerTitle: 'PP. MIFTAHUL HIDAYAH KOBAR',
+            footerLeft: 'Scan QR via HP Petugas',
+            footerRight: 'VALID TH. 2026/2027'
+        };
+
         const initialAbsensi = [
             {
-                time: '06:55',
+                time: '07:05',
                 santriName: 'Muhammad Farhan Al-Fatih',
                 nis: '2026001',
                 asrama: 'Al-Ghazali 04',
@@ -1521,16 +1659,16 @@
                 status: 'Hadir'
             },
             {
-                time: '07:03',
-                santriName: 'Zaidan Ar-Rasyid',
-                nis: '2026003',
-                asrama: 'Ibnu Sina 01',
-                session: 'Masuk Sekolah Formal (MTs / MA)',
-                status: 'Terlambat'
+                time: '04:40',
+                santriName: 'Aisyah Humaira Az-Zahra',
+                nis: '2026002',
+                asrama: 'Khadijah 02',
+                session: 'Sholat Subuh Berjamaah',
+                status: 'Hadir'
             }
         ];
 
-        // STATE UTAMA APLIKASI
+        // STATE APLIKASI GLOBAL
         let staffAccounts = [];
         let santriList = [];
         let posCategories = [];
@@ -1538,69 +1676,77 @@
         let absensiSessions = [];
         let transactionHistory = [];
         let absensiLogs = [];
+        let ktsDesign = JSON.parse(JSON.stringify(initialKtsDesign));
 
         let currentStaff = null;
-        let activeSantriId = null; // Awal masuk dalam mode siaga scan (null)
-        let previewSantriId = 1;
         let currentTab = 'pos';
         let currentCategory = 'all';
         let currentReportPeriod = 'all';
+        let cart = [];
+        let activeSantriId = null;
+        let previewSantriId = 1;
+        let selectedAbsensiStatus = 'Hadir';
         let walletMode = 'topup';
         let pendingPinPurpose = 'pos';
-        let uploadedNewPhotoUrl = '';
-        let uploadedEditPhotoUrl = '';
-        let cart = [];
-        let selectedAbsensiStatus = 'Hadir';
         let scannerContext = 'auto';
         let html5QrCodeInstance = null;
+        let uploadedNewPhotoUrl = '';
+        let uploadedEditPhotoUrl = '';
 
-        // VARIABEL KONEKSI CLOUD REAL-TIME
+        // STATE CLOUD SYNC (FIREBASE)
         let cloudDb = null;
         let cloudDocRef = null;
         let unsubscribeCloud = null;
-        let isApplyingRemoteUpdate = false;
         let lastSyncTimestamp = 0;
+        let isApplyingRemoteUpdate = false;
 
         // =====================================================================
-        // PENYIMPANAN GANDA PERMANEN (INDEXEDDB + LOCALSTORAGE + FIREBASE CLOUD)
+        // LAYER PENYIMPANAN PERMANEN (INDEXEDDB + LOCALSTORAGE + FIREBASE CLOUD)
         // =====================================================================
         function openIndexedDb() {
-            return new Promise((resolve, reject) => {
-                if (!window.indexedDB) return reject('IndexedDB tidak didukung');
-                const req = indexedDB.open(IDB_NAME, 1);
-                req.onupgradeneeded = (e) => {
-                    const db = e.target.result;
-                    if (!db.objectStoreNames.contains(IDB_STORE)) {
-                        db.createObjectStore(IDB_STORE);
-                    }
-                };
-                req.onsuccess = () => resolve(req.result);
-                req.onerror = () => reject(req.error);
+            return new Promise((resolve) => {
+                if (!window.indexedDB) {
+                    resolve(null);
+                    return;
+                }
+                try {
+                    const req = indexedDB.open(IDB_NAME, 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(IDB_STORE)) {
+                            db.createObjectStore(IDB_STORE);
+                        }
+                    };
+                    req.onsuccess = (e) => resolve(e.target.result);
+                    req.onerror = () => resolve(null);
+                } catch (e) {
+                    resolve(null);
+                }
             });
         }
 
         async function saveToIndexedDb(payload) {
+            const db = await openIndexedDb();
+            if (!db) return;
             try {
-                const db = await openIndexedDb();
                 const tx = db.transaction(IDB_STORE, 'readwrite');
                 tx.objectStore(IDB_STORE).put(payload, STORAGE_KEY);
-            } catch (e) {
-                console.warn('IndexedDB save skip:', e);
-            }
+            } catch (e) {}
         }
 
         async function loadFromIndexedDb() {
-            try {
-                const db = await openIndexedDb();
-                return await new Promise((resolve) => {
+            const db = await openIndexedDb();
+            if (!db) return null;
+            return new Promise((resolve) => {
+                try {
                     const tx = db.transaction(IDB_STORE, 'readonly');
                     const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
                     req.onsuccess = () => resolve(req.result || null);
                     req.onerror = () => resolve(null);
-                });
-            } catch (e) {
-                return null;
-            }
+                } catch (e) {
+                    resolve(null);
+                }
+            });
         }
 
         function applyParsedState(parsed) {
@@ -1612,6 +1758,7 @@
             absensiSessions = Array.isArray(parsed.absensiSessions) && parsed.absensiSessions.length ? parsed.absensiSessions : JSON.parse(JSON.stringify(initialAbsensiSessions));
             transactionHistory = Array.isArray(parsed.transactionHistory) ? parsed.transactionHistory : JSON.parse(JSON.stringify(initialTransactions));
             absensiLogs = Array.isArray(parsed.absensiLogs) ? parsed.absensiLogs : JSON.parse(JSON.stringify(initialAbsensi));
+            ktsDesign = parsed.ktsDesign ? Object.assign({}, initialKtsDesign, parsed.ktsDesign) : JSON.parse(JSON.stringify(initialKtsDesign));
             if (parsed.updatedAt) lastSyncTimestamp = parsed.updatedAt;
             return true;
         }
@@ -1657,7 +1804,8 @@
                 posProducts,
                 absensiSessions,
                 transactionHistory,
-                absensiLogs
+                absensiLogs,
+                ktsDesign
             };
 
             try {
@@ -2816,6 +2964,8 @@
             if (!s) return;
             previewSantriId = s.id;
 
+            applyKtsDesignToCard();
+
             document.getElementById('kts-card-photo').src = s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KT';
             document.getElementById('kts-card-name').textContent = s.name;
             document.getElementById('kts-card-nis').textContent = `NIS: ${s.nis}`;
@@ -2840,17 +2990,211 @@
             }
         }
 
+        // =====================================================================
+        // 7B. EDIT DESAIN KARTU KTS & EDIT/DOWNLOAD GAMBAR QR CODE
+        // =====================================================================
+        const ktsThemeGradients = {
+            emerald: 'linear-gradient(135deg, #064e3b 0%, #047857 55%, #065f46 100%)',
+            royal: 'linear-gradient(135deg, #172554 0%, #1d4ed8 55%, #1e3a8a 100%)',
+            goldblack: 'linear-gradient(135deg, #09090b 0%, #27272a 60%, #78350f 100%)',
+            maroon: 'linear-gradient(135deg, #4c0519 0%, #881337 55%, #7f1d1d 100%)'
+        };
+
+        function applyKtsDesignToCard() {
+            const cardEl = document.getElementById('kts-printable-area');
+            if (!cardEl) return;
+
+            if (ktsDesign.customBgUrl) {
+                cardEl.style.backgroundImage = `linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.55)), url('${ktsDesign.customBgUrl}')`;
+            } else {
+                cardEl.style.backgroundImage = ktsThemeGradients[ktsDesign.theme] || ktsThemeGradients.emerald;
+            }
+
+            const subEl = document.getElementById('kts-card-subtitle');
+            const titleEl = document.getElementById('kts-card-header-title');
+            const leftEl = document.getElementById('kts-card-footer-left');
+            const rightEl = document.getElementById('kts-card-footer-right');
+            if (subEl) subEl.textContent = ktsDesign.subtitle || 'Kartu Tanda Santri';
+            if (titleEl) titleEl.textContent = ktsDesign.headerTitle || 'PP. MIFTAHUL HIDAYAH KOBAR';
+            if (leftEl) leftEl.textContent = ktsDesign.footerLeft || 'Scan QR via HP Petugas';
+            if (rightEl) rightEl.textContent = ktsDesign.footerRight || 'VALID TH. 2026/2027';
+        }
+
+        function openKtsDesignModal() {
+            document.getElementById('design-subtitle').value = ktsDesign.subtitle || 'Kartu Tanda Santri';
+            document.getElementById('design-header-title').value = ktsDesign.headerTitle || 'PP. MIFTAHUL HIDAYAH KOBAR';
+            document.getElementById('design-footer-left').value = ktsDesign.footerLeft || 'Scan QR via HP Petugas';
+            document.getElementById('design-footer-right').value = ktsDesign.footerRight || 'VALID TH. 2026/2027';
+            selectKtsThemePreset(ktsDesign.theme || 'emerald', false);
+
+            document.getElementById('kts-design-modal').classList.remove('hidden');
+            document.getElementById('kts-design-modal').classList.add('flex');
+        }
+
+        function closeKtsDesignModal() {
+            document.getElementById('kts-design-modal').classList.add('hidden');
+            document.getElementById('kts-design-modal').classList.remove('flex');
+        }
+
+        function selectKtsThemePreset(themeKey, clearBg = true) {
+            ktsDesign.theme = themeKey;
+            if (clearBg) ktsDesign.customBgUrl = '';
+            document.querySelectorAll('.kts-theme-btn').forEach(btn => {
+                if (btn.getAttribute('data-theme') === themeKey) {
+                    btn.classList.add('ring-2', 'ring-amber-400', 'scale-[1.02]');
+                } else {
+                    btn.classList.remove('ring-2', 'ring-amber-400', 'scale-[1.02]');
+                }
+            });
+            applyKtsDesignToCard();
+        }
+
+        function handleKtsBgUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 640;
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    ktsDesign.customBgUrl = canvas.toDataURL('image/jpeg', 0.8);
+                    applyKtsDesignToCard();
+                    showToast('Background Dipasang', 'Gambar background kartu KTS telah diterapkan.');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearKtsCustomBg() {
+            ktsDesign.customBgUrl = '';
+            applyKtsDesignToCard();
+            showToast('Background Dihapus', 'Kembali ke warna tema kartu KTS.', 'info');
+        }
+
+        function handleSaveKtsDesign(event) {
+            event.preventDefault();
+            ktsDesign.subtitle = document.getElementById('design-subtitle').value.trim();
+            ktsDesign.headerTitle = document.getElementById('design-header-title').value.trim();
+            ktsDesign.footerLeft = document.getElementById('design-footer-left').value.trim();
+            ktsDesign.footerRight = document.getElementById('design-footer-right').value.trim();
+            saveDatabaseToStorage();
+            applyKtsDesignToCard();
+            closeKtsDesignModal();
+            showToast('Desain KTS Disimpan', 'Perubahan tampilan kartu KTS berhasil disimpan.');
+        }
+
+        function renderModalQrPreview(codeText) {
+            const box = document.getElementById('qr-modal-preview-box');
+            if (!box || !window.QRCode) return;
+            box.innerHTML = '';
+            try {
+                new QRCode(box, {
+                    text: codeText,
+                    width: 180,
+                    height: 180,
+                    colorDark: '#022c22',
+                    colorLight: '#ffffff',
+                    correctLevel: QRCode.CorrectLevel.H
+                });
+            } catch (e) {}
+        }
+
+        function openQrEditDownloadModal() {
+            const s = santriList.find(item => item.id === previewSantriId) || santriList[0];
+            if (!s) return;
+            const code = s.qrCode || `KTS-${s.nis}`;
+            document.getElementById('qr-modal-santri-name').textContent = s.name;
+            document.getElementById('qr-modal-santri-nis').textContent = `NIS: ${s.nis} • ${s.asrama}`;
+            document.getElementById('qr-modal-code-input').value = code;
+            renderModalQrPreview(code);
+
+            document.getElementById('qr-edit-download-modal').classList.remove('hidden');
+            document.getElementById('qr-edit-download-modal').classList.add('flex');
+        }
+
+        function closeQrEditDownloadModal() {
+            document.getElementById('qr-edit-download-modal').classList.add('hidden');
+            document.getElementById('qr-edit-download-modal').classList.remove('flex');
+        }
+
+        function saveEditedSantriQrCode() {
+            const s = santriList.find(item => item.id === previewSantriId);
+            if (!s) return;
+            const newCode = document.getElementById('qr-modal-code-input').value.trim();
+            if (!newCode) {
+                showToast('Kode QR Kosong', 'Isi teks kode QR tidak boleh kosong.', 'error');
+                return;
+            }
+            s.qrCode = newCode;
+            saveDatabaseToStorage();
+            renderModalQrPreview(newCode);
+            renderCardPreview(s.id);
+            showToast('QR Code Diperbarui', `Kode QR untuk ${s.name} diubah menjadi "${newCode}".`);
+        }
+
+        function downloadHighResQrPng() {
+            const s = santriList.find(item => item.id === previewSantriId) || santriList[0];
+            if (!s) return;
+            const qrCanvas = document.querySelector('#qr-modal-preview-box canvas');
+            const qrImg = document.querySelector('#qr-modal-preview-box img');
+
+            const outCanvas = document.createElement('canvas');
+            outCanvas.width = 400;
+            outCanvas.height = 480;
+            const ctx = outCanvas.getContext('2d');
+
+            // Background putih bersih
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+            // Border hijau pesantren
+            ctx.strokeStyle = '#064e3b';
+            ctx.lineWidth = 8;
+            ctx.strokeRect(8, 8, outCanvas.width - 16, outCanvas.height - 16);
+
+            // Header pondok
+            ctx.fillStyle = '#064e3b';
+            ctx.font = 'bold 16px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('PP. MIFTAHUL HIDAYAH KOBAR', 200, 42);
+
+            // Gambar QR Code
+            if (qrCanvas) {
+                ctx.drawImage(qrCanvas, 60, 60, 280, 280);
+            } else if (qrImg) {
+                ctx.drawImage(qrImg, 60, 60, 280, 280);
+            }
+
+            // Nama & NIS di bawah QR
+            ctx.fillStyle = '#0f172a';
+            ctx.font = 'bold 18px sans-serif';
+            ctx.fillText(s.name.slice(0, 28), 200, 382);
+
+            ctx.fillStyle = '#047857';
+            ctx.font = 'bold 15px monospace';
+            ctx.fillText(`NIS: ${s.nis} (${s.qrCode || 'KTS-' + s.nis})`, 200, 412);
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = '13px sans-serif';
+            ctx.fillText(`${s.asrama} • ${s.kelas}`, 200, 440);
+
+            const link = document.createElement('a');
+            link.download = `QR_KTS_${s.nis}_${s.name.replace(/\s+/g, '_')}.png`;
+            link.href = outCanvas.toDataURL('image/png');
+            link.click();
+            showToast('QR Code Diunduh', `Gambar QR Code ${s.name} berhasil disimpan.`);
+        }
+
         function populateSantriFormDropdowns() {
             const uniqueAsrama = [...new Set(santriList.map(s => s.asrama).filter(Boolean))];
             const uniqueKelas = [...new Set(santriList.map(s => s.kelas).filter(Boolean))];
-            const uniqueWali = [];
-            const seenWali = new Set();
-            santriList.forEach(s => {
-                if (s.wali && s.wali !== '-' && !seenWali.has(s.wali)) {
-                    seenWali.add(s.wali);
-                    uniqueWali.push({ wali: s.wali, waliWa: s.waliWa || '' });
-                }
-            });
 
             const asramaSel = document.getElementById('new-asrama-select');
             const asramaList = document.getElementById('datalist-asrama');
@@ -2870,17 +3214,6 @@
             }
             if (kelasList) {
                 kelasList.innerHTML = uniqueKelas.map(k => `<option value="${k}">`).join('');
-            }
-
-            const waliSel = document.getElementById('new-wali-select');
-            const waliList = document.getElementById('datalist-wali');
-            if (waliSel) {
-                waliSel.innerHTML = `<option value="">-- Scroll / Pilih Wali yang Ada (${uniqueWali.length}) --</option>` +
-                    uniqueWali.map((w, i) => `<option value="${i}">${w.wali}</option>`).join('');
-                waliSel.dataset.waliData = JSON.stringify(uniqueWali);
-            }
-            if (waliList) {
-                waliList.innerHTML = uniqueWali.map(w => `<option value="${w.wali}">`).join('');
             }
         }
 
@@ -3121,29 +3454,64 @@
         function exportHistoryToExcel() {
             if (!window.XLSX) return;
             const filtered = getFilteredTransactions();
-            const rows = filtered.map(tx => ({
-                Waktu: tx.time,
-                NIS: tx.nis,
+
+            // 1. Urutkan rincian mutasi sesuai Nama Santri (A-Z), lalu waktu terbaru
+            const sortedTx = [...filtered].sort((a, b) => {
+                const nameCmp = (a.santriName || '').localeCompare(b.santriName || '', 'id', { sensitivity: 'base' });
+                if (nameCmp !== 0) return nameCmp;
+                return getTxTimestamp(b) - getTxTimestamp(a);
+            });
+
+            const rowsDetail = sortedTx.map((tx, i) => ({
+                No: i + 1,
                 Nama_Santri: tx.santriName,
+                NIS: tx.nis,
+                Waktu: tx.time,
                 Keterangan: tx.desc,
                 Jenis: tx.type,
                 Nominal: tx.amount,
                 Saldo_Akhir: tx.balanceAfter
             }));
-            const ws = XLSX.utils.json_to_sheet(rows);
+
+            // 2. Sheet kedua: Rekapan Per Santri (juga urut Nama Santri A-Z)
+            const recapList = buildSantriRecapList(filtered);
+            const rowsRecap = recapList.map((r, i) => ({
+                No: i + 1,
+                Nama_Santri: r.name,
+                NIS: r.nis,
+                Asrama: r.asrama,
+                Kelas: r.kelas,
+                Jumlah_Transaksi: r.txCount,
+                Total_TopUp_Kredit: r.totalCredit,
+                Total_Belanja_Debit: r.totalDebit,
+                Saldo_Saat_Ini: r.currentBalance
+            }));
+
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Rekapan_Keuangan_KTS');
+            const wsDetail = XLSX.utils.json_to_sheet(rowsDetail);
+            const wsRecap = XLSX.utils.json_to_sheet(rowsRecap);
+            XLSX.utils.book_append_sheet(wb, wsRecap, 'Rekapan_Per_Santri');
+            XLSX.utils.book_append_sheet(wb, wsDetail, 'Rincian_Mutasi_Urut_Nama');
             XLSX.writeFile(wb, `Rekapan_Keuangan_${currentReportPeriod.toUpperCase()}_${new Date().toISOString().slice(0, 10)}.xlsx`);
-            showToast('Export Laporan Berhasil', 'File Excel rekapan keuangan telah diunduh.');
+            showToast('Export Laporan Berhasil', 'File Excel rekapan keuangan (urut nama santri) telah diunduh.');
         }
 
         function exportAbsensiToExcel() {
             if (!window.XLSX) return;
-            const ws = XLSX.utils.json_to_sheet(absensiLogs);
+            const rows = absensiLogs.map((a, idx) => ({
+                No: idx + 1,
+                Waktu: a.time,
+                Nama_Santri: a.santriName,
+                NIS: a.nis,
+                Asrama: a.asrama,
+                Kegiatan: a.session,
+                Status: a.status
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
             const wb = XLSX.utils.book_new();
-            XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Absensi_KTS');
-            XLSX.writeFile(wb, `Laporan_Absensi_KTS_${new Date().toISOString().slice(0, 10)}.xlsx`);
-            showToast('Export Absensi Berhasil', 'File Excel presensi santri telah diunduh.');
+            XLSX.utils.book_append_sheet(wb, ws, 'Log_Absensi_Santri');
+            XLSX.writeFile(wb, `Log_Absensi_Santri_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('Export Absensi Berhasil', 'File Excel absensi santri telah diunduh.');
         }
 
         // =====================================================================
@@ -3160,16 +3528,46 @@
             renderHistoryTable();
         }
 
+        function getTxTimestamp(tx) {
+            if (typeof tx.timestamp === 'number' && !isNaN(tx.timestamp) && tx.timestamp > 0) {
+                return tx.timestamp;
+            }
+            if (typeof tx.timestamp === 'string' && !isNaN(Number(tx.timestamp))) {
+                return Number(tx.timestamp);
+            }
+            const tStr = String(tx.time || '').trim();
+            const now = new Date();
+            if (tStr.toLowerCase().startsWith('hari ini')) {
+                return now.getTime();
+            }
+            if (tStr.toLowerCase().startsWith('kemarin')) {
+                return now.getTime() - 86400000;
+            }
+            // Cek pola tanggal DD/MM/YYYY atau YYYY-MM-DD
+            const dmyMatch = tStr.match(/(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})/);
+            if (dmyMatch) {
+                return new Date(Number(dmyMatch[3]), Number(dmyMatch[2]) - 1, Number(dmyMatch[1])).getTime();
+            }
+            const ymdMatch = tStr.match(/(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+            if (ymdMatch) {
+                return new Date(Number(ymdMatch[1]), Number(ymdMatch[2]) - 1, Number(ymdMatch[3])).getTime();
+            }
+            const parsedDate = Date.parse(tStr);
+            return isNaN(parsedDate) ? now.getTime() : parsedDate;
+        }
+
         function getFilteredTransactions() {
             if (currentReportPeriod === 'all') return transactionHistory;
             const now = new Date();
             const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-            const startOfWeek = startOfDay - (now.getDay() * 86400000);
+            // Awal minggu (Senin) atau 7 hari terakhir dalam minggu berjalan
+            const dayOfWeek = now.getDay() === 0 ? 6 : now.getDay() - 1;
+            const startOfWeek = startOfDay - (dayOfWeek * 86400000);
             const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
             const startOfYear = new Date(now.getFullYear(), 0, 1).getTime();
 
             return transactionHistory.filter(tx => {
-                const ts = tx.timestamp || (tx.time && tx.time.startsWith('Hari ini') ? Date.now() : 0);
+                const ts = getTxTimestamp(tx);
                 if (currentReportPeriod === 'daily') return ts >= startOfDay;
                 if (currentReportPeriod === 'weekly') return ts >= startOfWeek;
                 if (currentReportPeriod === 'monthly') return ts >= startOfMonth;
@@ -3178,8 +3576,49 @@
             });
         }
 
+        function buildSantriRecapList(filteredTx) {
+            const map = new Map();
+            // Masukkan semua santri aktif agar terlihat lengkap dan urut nama
+            santriList.forEach(s => {
+                map.set(s.nis, {
+                    nis: s.nis,
+                    name: s.name,
+                    asrama: s.asrama,
+                    kelas: s.kelas,
+                    txCount: 0,
+                    totalCredit: 0,
+                    totalDebit: 0,
+                    currentBalance: Number(s.balance) || 0
+                });
+            });
+
+            filteredTx.forEach(tx => {
+                if (!map.has(tx.nis)) {
+                    map.set(tx.nis, {
+                        nis: tx.nis,
+                        name: tx.santriName,
+                        asrama: '-',
+                        kelas: '-',
+                        txCount: 0,
+                        totalCredit: 0,
+                        totalDebit: 0,
+                        currentBalance: Number(tx.balanceAfter) || 0
+                    });
+                }
+                const entry = map.get(tx.nis);
+                entry.txCount += 1;
+                if (tx.type === 'Kredit') entry.totalCredit += Number(tx.amount) || 0;
+                else entry.totalDebit += Number(tx.amount) || 0;
+            });
+
+            return Array.from(map.values()).sort((a, b) =>
+                (a.name || '').localeCompare(b.name || '', 'id', { sensitivity: 'base' })
+            );
+        }
+
         function renderHistoryTable() {
             const tbody = document.getElementById('history-table-body');
+            const recapBody = document.getElementById('santri-recap-table-body');
             if (!tbody) return;
 
             const totalCirculating = santriList.reduce((sum, s) => sum + (Number(s.balance) || 0), 0);
@@ -3209,6 +3648,24 @@
             if (debitEl) debitEl.textContent = formatRupiah(sumDebit);
             if (titleEl) titleEl.textContent = `Rincian Transaksi (${periodLabels[currentReportPeriod] || 'Semua Waktu'})`;
             if (countEl) countEl.textContent = `${filtered.length} transaksi tercatat`;
+
+            // Render Tabel Rekapan Per Santri
+            if (recapBody) {
+                const recapList = buildSantriRecapList(filtered);
+                recapBody.innerHTML = recapList.map(r => `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="p-3.5">
+                            <p class="font-bold text-xs text-slate-800">${r.name}</p>
+                            <p class="font-mono text-[10px] text-slate-400">NIS: ${r.nis}</p>
+                        </td>
+                        <td class="p-3.5 text-xs text-slate-600">${r.asrama} • ${r.kelas}</td>
+                        <td class="p-3.5 text-center font-bold text-xs text-slate-700">${r.txCount}x</td>
+                        <td class="p-3.5 text-right font-bold text-xs text-emerald-600">+${formatRupiah(r.totalCredit)}</td>
+                        <td class="p-3.5 text-right font-bold text-xs text-rose-600">-${formatRupiah(r.totalDebit)}</td>
+                        <td class="p-3.5 text-right font-mono font-bold text-xs text-pesantren-700">${formatRupiah(r.currentBalance)}</td>
+                    </tr>
+                `).join('');
+            }
 
             if (!filtered.length) {
                 tbody.innerHTML = `<tr><td colspan="6" class="p-8 text-center text-xs text-slate-400">Belum ada mutasi transaksi pada periode ini.</td></tr>`;
@@ -3269,7 +3726,46 @@
         }
 
         function openAddStaffModal() {
-// ... existing code ... -->
+            document.getElementById('add-staff-modal').classList.remove('hidden');
+            document.getElementById('add-staff-modal').classList.add('flex');
+        }
+
+        function closeAddStaffModal() {
+            document.getElementById('add-staff-modal').classList.add('hidden');
+            document.getElementById('add-staff-modal').classList.remove('flex');
+        }
+
+        function handleAddStaff(event) {
+            event.preventDefault();
+            const name = document.getElementById('staff-new-name').value.trim();
+            const username = document.getElementById('staff-new-username').value.trim().toLowerCase();
+            const pin = document.getElementById('staff-new-pin').value.trim();
+            const role = document.getElementById('staff-new-role').value;
+            const device = document.getElementById('staff-new-device').value.trim();
+
+            if (staffAccounts.some(u => u.username.toLowerCase() === username)) {
+                showToast('Username Sudah Ada', 'Gunakan username login yang berbeda.', 'error');
+                return;
+            }
+
+            const roleConfigs = {
+                kasir: { roleLabel: 'Kasir Kantin', allowedTabs: ['pos', 'history'], defaultTab: 'pos' },
+                bendahara: { roleLabel: 'Bendahara', allowedTabs: ['topup', 'history'], defaultTab: 'topup' },
+                keamanan: { roleLabel: 'Keamanan & Guru', allowedTabs: ['absensi'], defaultTab: 'absensi' },
+                superadmin: { roleLabel: 'Superadmin', allowedTabs: ['pos', 'absensi', 'topup', 'santri', 'history', 'users'], defaultTab: 'pos' }
+            };
+            const cfg = roleConfigs[role] || roleConfigs.kasir;
+
+            staffAccounts.push({
+                username,
+                pin,
+                name,
+                roleLabel: cfg.roleLabel,
+                device,
+                allowedTabs: cfg.allowedTabs,
+                defaultTab: cfg.defaultTab
+            });
+
             saveDatabaseToStorage();
             renderStaffTable();
             updateDatabaseStats();
@@ -3390,7 +3886,9 @@
                 exportedAt: new Date().toISOString(),
                 staffAccounts,
                 santriList,
+                posCategories,
                 posProducts,
+                absensiSessions,
                 transactionHistory,
                 absensiLogs
             };
@@ -3432,6 +3930,7 @@
             absensiSessions = JSON.parse(JSON.stringify(initialAbsensiSessions));
             transactionHistory = JSON.parse(JSON.stringify(initialTransactions));
             absensiLogs = JSON.parse(JSON.stringify(initialAbsensi));
+            ktsDesign = JSON.parse(JSON.stringify(initialKtsDesign));
             saveDatabaseToStorage();
             refreshAllViews();
             showToast('Database Direset', 'Data dikembalikan ke pengaturan awal demo.', 'info');
