@@ -1,0 +1,2930 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#064e3b">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>E-KTS Pesantren - Sistem Pembayaran & Absensi QR Santri</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <!-- QRCode.js Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- HTML5-QRCode Camera Scanner -->
+    <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+    <!-- SheetJS (XLSX) untuk Export & Import Excel -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        display: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        pesantren: {
+                            50: '#ecfdf5',
+                            100: '#d1fae5',
+                            500: '#10b981',
+                            600: '#059669',
+                            700: '#047857',
+                            800: '#065f46',
+                            900: '#064e3b',
+                            950: '#022c22',
+                        },
+                        gold: {
+                            400: '#fbbf24',
+                            500: '#f59e0b',
+                            600: '#d97706',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        * {
+            -webkit-tap-highlight-color: transparent;
+        }
+        .kts-card-bg {
+            background: linear-gradient(135deg, #064e3b 0%, #047857 55%, #065f46 100%);
+            position: relative;
+            overflow: hidden;
+        }
+        .kts-card-bg::before {
+            content: "";
+            position: absolute;
+            top: -40%;
+            right: -20%;
+            width: 260px;
+            height: 260px;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(251,191,36,0.22) 0%, rgba(251,191,36,0) 70%);
+            pointer-events: none;
+        }
+        #qr-reader video {
+            border-radius: 1rem !important;
+            object-fit: cover !important;
+        }
+        @media print {
+            body * { visibility: hidden; }
+            #kts-printable-area, #kts-printable-area * { visibility: visible; }
+            #kts-printable-area {
+                position: fixed;
+                left: 50%;
+                top: 20px;
+                transform: translateX(-50%);
+            }
+        }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased min-h-screen select-none">
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 1: GERBANG LOGIN PERANGKAT HP PETUGAS                         -->
+    <!-- ===================================================================== -->
+    <div id="login-screen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-pesantren-950 via-pesantren-900 to-emerald-800">
+        <div class="max-w-md w-full bg-white rounded-3xl shadow-2xl overflow-hidden border border-emerald-200/30">
+            <div class="bg-pesantren-900 px-6 py-7 text-center text-white relative">
+                <div class="w-16 h-16 rounded-2xl bg-gold-500 text-pesantren-950 flex items-center justify-center text-3xl mx-auto shadow-lg mb-3">
+                    <i class="fa-solid fa-mosque"></i>
+                </div>
+                <h1 class="font-display font-extrabold text-xl tracking-tight">E-KTS PONDOK PESANTREN</h1>
+                <p class="text-xs text-emerald-200 mt-1">Otorisasi Perangkat HP Scanner & Kasir Digital</p>
+            </div>
+
+            <div class="p-6 space-y-5">
+                <form onsubmit="handleStaffLogin(event)" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">ID / Username Petugas</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-user-shield"></i>
+                            </span>
+                            <input type="text" id="login-username" required placeholder="Contoh: superadmin / bendahara" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-600">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">PIN Akses HP (4 Digit)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                <i class="fa-solid fa-key"></i>
+                            </span>
+                            <input type="password" id="login-pin" required maxlength="4" inputmode="numeric" placeholder="••••" class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 text-sm tracking-widest font-mono focus:outline-none focus:ring-2 focus:ring-pesantren-600">
+                        </div>
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 rounded-xl bg-pesantren-700 hover:bg-pesantren-800 text-white font-bold text-sm shadow-lg shadow-pesantren-700/30 transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-right-to-bracket"></i> Masuk ke Sistem KTS
+                    </button>
+                </form>
+
+                <!-- Tombol Login Cepat Demo Berdasarkan Peran -->
+                <div class="pt-4 border-t border-slate-100">
+                    <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider text-center mb-3">Login Cepat Perangkat HP</p>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="quickLogin('superadmin', '9999')" class="p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-200 text-left transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-amber-900">Superadmin</span>
+                                <i class="fa-solid fa-crown text-amber-500 text-xs"></i>
+                            </div>
+                            <p class="text-[10px] text-amber-700 mt-0.5">Semua Akses Penuh</p>
+                        </button>
+
+                        <button type="button" onclick="quickLogin('bendahara', '1234')" class="p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-left transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-emerald-900">Bendahara</span>
+                                <i class="fa-solid fa-wallet text-emerald-600 text-xs"></i>
+                            </div>
+                            <p class="text-[10px] text-emerald-700 mt-0.5">Top-Up, Tarik & Laporan</p>
+                        </button>
+
+                        <button type="button" onclick="quickLogin('kasir1', '1111')" class="p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-left transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-sky-900">Kasir Kantin</span>
+                                <i class="fa-solid fa-cash-register text-sky-600 text-xs"></i>
+                            </div>
+                            <p class="text-[10px] text-sky-700 mt-0.5">Transaksi Belanja KTS</p>
+                        </button>
+
+                        <button type="button" onclick="quickLogin('ustadz1', '2222')" class="p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-left transition">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-indigo-900">Keamanan / Guru</span>
+                                <i class="fa-solid fa-clipboard-user text-indigo-600 text-xs"></i>
+                            </div>
+                            <p class="text-[10px] text-indigo-700 mt-0.5">Scan Absensi Kegiatan</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- HALAMAN 2: DASHBOARD UTAMA E-KTS (SETELAH LOGIN)                      -->
+    <!-- ===================================================================== -->
+    <div id="main-app" class="hidden min-h-screen flex flex-col pb-24">
+
+        <!-- TOP NAVBAR -->
+        <header class="bg-pesantren-900 text-white shadow-md sticky top-0 z-30">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-gold-500 text-pesantren-950 flex items-center justify-center font-bold text-lg shadow">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <h1 class="font-display font-bold text-base sm:text-lg leading-tight">E-KTS Al-Hikmah</h1>
+                            <span id="cloud-sync-badge" onclick="openCloudConfigModal()" class="cursor-pointer px-2 py-0.5 text-[9px] font-bold bg-emerald-700 text-emerald-100 rounded-md flex items-center gap-1" title="Status Sinkronisasi Data">
+                                <i class="fa-solid fa-database"></i> <span>Lokal Permanen</span>
+                            </span>
+                        </div>
+                        <p id="header-staff-info" class="text-[11px] text-emerald-200">Petugas: -</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="openQrScannerModal('auto')" class="bg-gold-500 hover:bg-gold-400 text-pesantren-950 font-bold text-xs sm:text-sm px-3.5 py-2 rounded-xl shadow flex items-center gap-2 transition active:scale-95">
+                        <i class="fa-solid fa-camera"></i>
+                        <span>Scan QR KTS</span>
+                    </button>
+                    <button onclick="logoutStaff()" title="Keluar / Ganti Shift" class="bg-pesantren-800 hover:bg-rose-600 text-white px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span class="hidden sm:inline">Keluar</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- BANNER KARTU SANTRI TERDETEKSI -->
+        <section class="bg-white border-b border-slate-200 shadow-sm">
+            <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <img id="active-santri-avatar" src="https://placehold.co/150x180/065f46/fbbf24?text=MF" alt="Foto Santri" class="w-11 h-12 rounded-xl object-cover border-2 border-pesantren-600">
+                    <div>
+                        <div class="flex items-center gap-2">
+                            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-pesantren-800">KTS Aktif Terpindai</span>
+                            <span id="active-santri-status-badge" class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white">Aktif</span>
+                        </div>
+                        <h2 id="active-santri-name" class="font-display font-bold text-sm sm:text-base text-slate-800 mt-0.5">Muhammad Farhan Al-Fatih</h2>
+                        <p id="active-santri-meta" class="text-xs text-slate-500">NIS: 2026001 • Asrama Al-Ghazali 04 • Kelas 3 Wustha</p>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-3 sm:gap-4 bg-slate-50 px-3.5 py-2 rounded-2xl border border-slate-200/80">
+                    <div>
+                        <p class="text-[11px] text-slate-500">Saldo KTS Tersedia</p>
+                        <p id="active-santri-balance" class="font-display font-extrabold text-base sm:text-lg text-pesantren-700">Rp 250.000</p>
+                    </div>
+                    <div class="h-8 w-px bg-slate-200"></div>
+                    <div>
+                        <p class="text-[11px] text-slate-500">Sisa Limit Harian</p>
+                        <p id="active-santri-limit" class="font-semibold text-xs sm:text-sm text-amber-600">Rp 25.000</p>
+                    </div>
+                    <button onclick="sendWhatsAppBalanceInfo()" title="Kirim Info Saldo ke WA Wali Santri" class="w-9 h-9 rounded-xl bg-emerald-100 hover:bg-emerald-600 text-emerald-700 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-brands fa-whatsapp text-base"></i>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- KONTEN UTAMA -->
+        <main class="max-w-7xl mx-auto w-full px-4 py-5 flex-1">
+
+            <!-- =============================================================== -->
+            <!-- TAB 1: KASIR & PEMBAYARAN NON-TUNAI (POS)                       -->
+            <!-- =============================================================== -->
+            <section id="tab-pos" class="tab-content">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Daftar Item Kantin / Koperasi / Syahriah -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80">
+                            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-display font-bold text-base text-slate-800">Pilih Item Transaksi</h3>
+                                    <button onclick="openAddProductModal()" class="px-2.5 py-1 rounded-lg bg-pesantren-50 hover:bg-pesantren-600 text-pesantren-700 hover:text-white border border-pesantren-200 text-[11px] font-bold transition">
+                                        <i class="fa-solid fa-plus mr-1"></i> Item Baru
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap gap-1.5" id="pos-category-filters">
+                                    <button onclick="filterProducts('all', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pesantren-600 text-white">Semua</button>
+                                    <button onclick="filterProducts('kantin', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Kantin</button>
+                                    <button onclick="filterProducts('koperasi', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Koperasi & Kitab</button>
+                                    <button onclick="filterProducts('tagihan', this)" class="pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">Syahriah / SPP</button>
+                                </div>
+                            </div>
+
+                            <div id="pos-product-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                                <!-- Diisi JavaScript -->
+                            </div>
+                        </div>
+
+                        <!-- Input Nominal Bebas -->
+                        <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                            <div class="flex-1">
+                                <label class="block text-xs font-semibold text-slate-500 mb-1">Input Nominal Belanja Manual (Rp)</label>
+                                <input type="number" id="custom-pos-amount" placeholder="Contoh: 12000" min="500" step="500" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                            </div>
+                            <div class="sm:pt-5">
+                                <button onclick="addCustomAmountToCart()" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold transition">
+                                    <i class="fa-solid fa-plus mr-1"></i> Tambah ke Keranjang
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Keranjang & Checkout KTS -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 flex flex-col justify-between h-fit sticky top-20">
+                        <div>
+                            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                                <h3 class="font-display font-bold text-base text-slate-800">Keranjang Pembayaran</h3>
+                                <button onclick="clearCart()" class="text-xs text-rose-600 hover:underline font-semibold">Kosongkan</button>
+                            </div>
+
+                            <div id="pos-cart-items" class="divide-y divide-slate-100 max-h-64 overflow-y-auto my-3">
+                                <!-- Diisi JavaScript -->
+                            </div>
+                        </div>
+
+                        <div class="pt-3 border-t border-slate-200 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-semibold text-slate-500">Total Tagihan</span>
+                                <span id="pos-cart-total" class="font-display font-extrabold text-xl text-pesantren-700">Rp 0</span>
+                            </div>
+
+                            <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+                                <span class="text-xs font-medium text-slate-600">Wajib PIN 6-Digit Santri</span>
+                                <input type="checkbox" id="require-pin-toggle" checked class="w-4 h-4 accent-pesantren-600 rounded">
+                            </div>
+
+                            <button onclick="initiatePayment()" class="w-full py-3.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-sm shadow-md shadow-pesantren-600/20 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-check-circle"></i> Bayar dengan Saldo KTS
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 2: ABSENSI KEGIATAN PONDOK VIA QR KTS                       -->
+            <!-- =============================================================== -->
+            <section id="tab-absensi" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Panel Kontrol Scan Absensi -->
+                    <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4 h-fit">
+                        <div>
+                            <h3 class="font-display font-bold text-base text-slate-800">Presensi Kegiatan Santri</h3>
+                            <p class="text-xs text-slate-500 mt-0.5">Pilih sesi kegiatan lalu pindai QR KTS santri via kamera HP</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Sesi Kegiatan Pondok</label>
+                            <select id="absensi-session-select" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold text-slate-700 focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                                <option value="Masuk Sekolah Formal (MTs / MA)">Masuk Sekolah Formal (MTs / MA)</option>
+                                <option value="Sholat Subuh Berjamaah">Sholat Subuh Berjamaah</option>
+                                <option value="Sholat Maghrib & Isya Berjamaah">Sholat Maghrib & Isya Berjamaah</option>
+                                <option value="Ngaji Kitab Kuning Ba'da Subuh">Ngaji Kitab Kuning Ba'da Subuh</option>
+                                <option value="Madrasah Diniyah Sore">Madrasah Diniyah Sore</option>
+                                <option value="Apel Malam & Cek Kamar Asrama">Apel Malam & Cek Kamar Asrama</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Status Kehadiran Otomatis</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setAbsensiStatus('Hadir')" class="abs-status-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white" data-status="Hadir">Hadir</button>
+                                <button type="button" onclick="setAbsensiStatus('Terlambat')" class="abs-status-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600" data-status="Terlambat">Terlambat</button>
+                                <button type="button" onclick="setAbsensiStatus('Izin / Sakit')" class="abs-status-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600" data-status="Izin / Sakit">Izin / Sakit</button>
+                            </div>
+                        </div>
+
+                        <button onclick="openQrScannerModal('absensi')" class="w-full py-3.5 rounded-xl bg-pesantren-700 hover:bg-pesantren-800 text-white font-bold text-sm shadow-md flex items-center justify-center gap-2 transition">
+                            <i class="fa-solid fa-qrcode"></i> Buka Kamera Scan Absensi
+                        </button>
+
+                        <!-- Catat cepat santri aktif -->
+                        <button onclick="recordAbsensiForActiveSantri()" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-pesantren-800 border border-emerald-200 font-semibold text-xs transition">
+                            <i class="fa-solid fa-user-check mr-1"></i> Absenkan Santri Aktif Saat Ini
+                        </button>
+                    </div>
+
+                    <!-- Rekap & Log Absensi Real-Time -->
+                    <div class="lg:col-span-2 space-y-4">
+                        <div class="grid grid-cols-3 gap-3">
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                                <p class="text-xs text-slate-500">Hadir Tepat Waktu</p>
+                                <p id="stat-absensi-hadir" class="font-display font-extrabold text-2xl text-emerald-600 mt-1">0</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                                <p class="text-xs text-slate-500">Terlambat</p>
+                                <p id="stat-absensi-telat" class="font-display font-extrabold text-2xl text-amber-500 mt-1">0</p>
+                            </div>
+                            <div class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm">
+                                <p class="text-xs text-slate-500">Izin / Sakit</p>
+                                <p id="stat-absensi-izin" class="font-display font-extrabold text-2xl text-sky-600 mt-1">0</p>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                            <div class="p-4 border-b border-slate-100 flex items-center justify-between">
+                                <h3 class="font-display font-bold text-sm sm:text-base text-slate-800">Log Kehadiran Santri</h3>
+                                <button onclick="exportAbsensiToExcel()" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 text-xs font-bold transition flex items-center gap-1.5">
+                                    <i class="fa-solid fa-file-excel"></i> Export Absensi
+                                </button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full text-left border-collapse">
+                                    <thead>
+                                        <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                                            <th class="p-3.5 font-bold">Waktu</th>
+                                            <th class="p-3.5 font-bold">Santri</th>
+                                            <th class="p-3.5 font-bold">Kegiatan</th>
+                                            <th class="p-3.5 font-bold">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="absensi-table-body" class="divide-y divide-slate-100 text-sm">
+                                        <!-- Diisi JavaScript -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 3: ISI SALDO (TOP-UP) & TARIK TUNAI KTS                     -->
+            <!-- =============================================================== -->
+            <section id="tab-topup" class="tab-content hidden">
+                <div class="max-w-2xl mx-auto bg-white rounded-2xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-100 pb-4">
+                        <div>
+                            <h3 class="font-display font-bold text-lg text-slate-800">Kelola Saldo & Tarik Tunai KTS</h3>
+                            <p class="text-xs text-slate-500">Isi ulang saldo santri atau penarikan uang saku tunai di loket</p>
+                        </div>
+                        <button onclick="openQrScannerModal('topup')" class="px-3.5 py-2 rounded-xl bg-pesantren-50 text-pesantren-700 hover:bg-pesantren-100 border border-pesantren-200 text-xs font-bold flex items-center gap-1.5 self-start">
+                            <i class="fa-solid fa-qrcode"></i> Scan KTS
+                        </button>
+                    </div>
+
+                    <!-- Switcher Mode: Top-Up vs Tarik Tunai -->
+                    <div class="grid grid-cols-2 gap-2 p-1.5 bg-slate-100 rounded-2xl">
+                        <button type="button" id="mode-topup-btn" onclick="switchWalletMode('topup')" class="py-2.5 rounded-xl text-xs font-bold bg-pesantren-600 text-white shadow-sm transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-circle-plus"></i> Top-Up (Isi Saldo)
+                        </button>
+                        <button type="button" id="mode-withdraw-btn" onclick="switchWalletMode('withdraw')" class="py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5">
+                            <i class="fa-solid fa-money-bill-transfer"></i> Tarik Tunai Saldo
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1.5">Pilih Santri</label>
+                            <select id="topup-santri-select" onchange="syncTopupSelect()" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                                <!-- Diisi JavaScript -->
+                            </select>
+                        </div>
+                        <div>
+                            <label id="wallet-method-label" class="block text-xs font-bold text-slate-600 mb-1.5">Metode Setoran</label>
+                            <select id="topup-method" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                                <option value="Tunai Loket Bendahara">Tunai Loket Bendahara</option>
+                                <option value="Transfer Virtual Account Wali">Transfer Virtual Account Wali</option>
+                                <option value="Transfer QRIS Pondok">Transfer QRIS Pondok</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-2">Pilih Nominal Cepat</label>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                            <button type="button" onclick="setTopupAmount(20000)" class="py-2.5 rounded-xl border border-slate-200 hover:border-pesantren-500 hover:bg-pesantren-50 font-bold text-sm text-slate-700 transition">Rp 20.000</button>
+                            <button type="button" onclick="setTopupAmount(50000)" class="py-2.5 rounded-xl border border-slate-200 hover:border-pesantren-500 hover:bg-pesantren-50 font-bold text-sm text-slate-700 transition">Rp 50.000</button>
+                            <button type="button" onclick="setTopupAmount(100000)" class="py-2.5 rounded-xl border border-slate-200 hover:border-pesantren-500 hover:bg-pesantren-50 font-bold text-sm text-slate-700 transition">Rp 100.000</button>
+                            <button type="button" onclick="setTopupAmount(250000)" class="py-2.5 rounded-xl border border-slate-200 hover:border-pesantren-500 hover:bg-pesantren-50 font-bold text-sm text-slate-700 transition">Rp 250.000</button>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label id="wallet-amount-label" class="block text-xs font-bold text-slate-600 mb-1.5">Nominal Top-Up (Rp)</label>
+                        <input type="number" id="topup-amount" value="50000" min="5000" step="5000" class="w-full px-4 py-3 rounded-xl border border-slate-200 font-display font-extrabold text-xl text-pesantren-700 focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+
+                    <!-- Opsi Verifikasi PIN saat Tarik Tunai -->
+                    <div id="withdraw-pin-box" class="hidden items-center justify-between bg-amber-50 p-3 rounded-xl border border-amber-200">
+                        <span class="text-xs font-semibold text-amber-900"><i class="fa-solid fa-shield-halved mr-1"></i> Wajib PIN 6-Digit Santri untuk Tarik Tunai</span>
+                        <input type="checkbox" id="withdraw-require-pin" checked class="w-4 h-4 accent-amber-600 rounded">
+                    </div>
+
+                    <button id="wallet-submit-btn" onclick="processWalletAction()" class="w-full py-3.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-circle-plus"></i> Proses Tambah Saldo KTS
+                    </button>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 4: DATABASE SANTRI, EXPORT/IMPORT EXCEL & CETAK KTS         -->
+            <!-- =============================================================== -->
+            <section id="tab-santri" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Tabel Database Santri -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 space-y-3">
+                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div>
+                                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Database & Cetak QR KTS</h3>
+                                    <p class="text-xs text-slate-500">Kelola data santri, edit profil, serta export/import Excel</p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <button onclick="exportSantriToExcel()" class="bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white border border-emerald-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-file-excel"></i> Export Excel
+                                    </button>
+                                    <label class="bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5 cursor-pointer">
+                                        <i class="fa-solid fa-file-import"></i> Import Excel
+                                        <input type="file" id="excel-import-input" accept=".xlsx,.xls,.csv" onchange="importSantriFromExcel(event)" class="hidden">
+                                    </label>
+                                    <button onclick="downloadExcelTemplate()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-xs font-semibold transition flex items-center gap-1.5" title="Unduh Template Excel">
+                                        <i class="fa-solid fa-download"></i> Template
+                                    </button>
+                                    <button onclick="openAddSantriModal()" class="bg-pesantren-600 hover:bg-pesantren-700 text-white px-3.5 py-2 rounded-xl text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                                        <i class="fa-solid fa-user-plus"></i> Santri Baru
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Kotak Pencarian Cepat Santri -->
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                                    <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                                </span>
+                                <input type="text" id="santri-search-input" oninput="renderSantriTable()" placeholder="Cari nama santri, NIS, atau asrama..." class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                            </div>
+                        </div>
+
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                                        <th class="p-3.5 font-bold">Santri & NIS</th>
+                                        <th class="p-3.5 font-bold">Asrama / Kelas</th>
+                                        <th class="p-3.5 font-bold">Saldo KTS</th>
+                                        <th class="p-3.5 font-bold">Status</th>
+                                        <th class="p-3.5 font-bold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="santri-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Diisi JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Pratinjau Desain Kartu KTS Fisik + QR Code -->
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-display font-bold text-base text-slate-800">Desain Kartu KTS</h3>
+                                <span class="text-xs text-slate-400">Siap Cetak PVC</span>
+                            </div>
+
+                            <!-- KARTU KTS PRINTABLE -->
+                            <div id="kts-printable-area" class="kts-card-bg rounded-2xl p-5 text-white shadow-xl aspect-[1.58/1] flex flex-col justify-between border border-emerald-400/30">
+                                <div class="flex items-center justify-between border-b border-white/15 pb-2.5">
+                                    <div class="flex items-center gap-2">
+                                        <div class="w-8 h-8 rounded-lg bg-gold-500 text-pesantren-950 flex items-center justify-center font-bold">
+                                            <i class="fa-solid fa-mosque"></i>
+                                        </div>
+                                        <div>
+                                            <p class="text-[10px] uppercase tracking-widest text-gold-400 font-bold">Kartu Tanda Santri</p>
+                                            <p class="font-display font-bold text-xs leading-tight">PP. AL-HIKMAH DEMAK</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-[10px] font-mono bg-white/15 px-2 py-0.5 rounded-md">E-KTS QR</span>
+                                </div>
+
+                                <div class="flex items-center justify-between gap-3 my-auto py-2">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <img id="kts-card-photo" src="https://placehold.co/150x180/065f46/fbbf24?text=MF" alt="Foto Santri" class="w-14 h-16 rounded-xl object-cover border-2 border-gold-400 shrink-0">
+                                        <div class="min-w-0">
+                                            <p id="kts-card-name" class="font-display font-bold text-sm truncate">Muhammad Farhan Al-Fatih</p>
+                                            <p id="kts-card-nis" class="font-mono text-xs text-gold-400 font-bold mt-0.5">NIS: 2026001</p>
+                                            <p id="kts-card-asrama" class="text-[11px] text-emerald-100 truncate mt-0.5">Al-Ghazali 04 • 3 Wustha</p>
+                                            <p id="kts-card-wali" class="text-[10px] text-emerald-200/80 truncate">Wali: Bpk. H. Abdullah</p>
+                                        </div>
+                                    </div>
+
+                                    <!-- Container QR Code Unik -->
+                                    <div class="bg-white p-1.5 rounded-xl shrink-0 shadow">
+                                        <div id="kts-qrcode-box"></div>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center justify-between text-[10px] text-emerald-200 border-t border-white/15 pt-2">
+                                    <span>Scan QR via HP Petugas</span>
+                                    <span class="font-mono">VALID TH. 2026/2027</span>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-3 gap-2 mt-4">
+                                <button onclick="openEditSantriModal(previewSantriId)" class="py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-pen-to-square"></i> Edit Data
+                                </button>
+                                <button onclick="window.print()" class="py-2.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-print"></i> Cetak KTS
+                                </button>
+                                <button onclick="simulateScanPreviewedCard()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-1.5">
+                                    <i class="fa-solid fa-qrcode"></i> Uji Scan
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 5: RIWAYAT MUTASI & LAPORAN KEUANGAN                        -->
+            <!-- =============================================================== -->
+            <section id="tab-history" class="tab-content hidden">
+                <div class="bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                    <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Riwayat Mutasi Keuangan KTS</h3>
+                            <p class="text-xs text-slate-500">Catatan seluruh transaksi debit (belanja/tarik tunai) dan kredit (top-up)</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="px-3 py-1.5 rounded-xl bg-emerald-50 text-pesantren-700 text-xs font-bold">
+                                Saldo Beredar: <span id="total-circulating-balance">Rp 0</span>
+                            </span>
+                            <button onclick="exportHistoryToExcel()" class="px-3 py-1.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-file-excel"></i> Export Laporan
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                                    <th class="p-3.5 font-bold">Waktu</th>
+                                    <th class="p-3.5 font-bold">Santri</th>
+                                    <th class="p-3.5 font-bold">Keterangan Transaksi</th>
+                                    <th class="p-3.5 font-bold">Jenis</th>
+                                    <th class="p-3.5 font-bold text-right">Nominal</th>
+                                    <th class="p-3.5 font-bold text-right">Saldo Akhir</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-table-body" class="divide-y divide-slate-100 text-sm">
+                                <!-- Diisi JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================================== -->
+            <!-- TAB 6: PENGGUNA & DATABASE SISTEM (KHUSUS SUPERADMIN)           -->
+            <!-- =============================================================== -->
+            <section id="tab-users" class="tab-content hidden">
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Manajemen Akun Petugas Scanner HP -->
+                    <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200/80 overflow-hidden">
+                        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <div class="flex items-center gap-2">
+                                    <h3 class="font-display font-bold text-base sm:text-lg text-slate-800">Manajemen Pengguna & Perangkat HP</h3>
+                                    <span class="px-2 py-0.5 text-[10px] font-bold uppercase bg-gold-500 text-pesantren-950 rounded-full">Superadmin</span>
+                                </div>
+                                <p class="text-xs text-slate-500">Kelola akun petugas kasir, bendahara, dan keamanan yang berhak login</p>
+                            </div>
+                            <button onclick="openAddStaffModal()" class="px-3.5 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold shadow-sm transition flex items-center gap-1.5 self-start">
+                                <i class="fa-solid fa-user-plus"></i> Tambah Petugas
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-100">
+                                        <th class="p-3.5 font-bold">Nama & Username</th>
+                                        <th class="p-3.5 font-bold">Peran & Hak Akses</th>
+                                        <th class="p-3.5 font-bold">Perangkat HP</th>
+                                        <th class="p-3.5 font-bold">PIN</th>
+                                        <th class="p-3.5 font-bold text-right">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="staff-table-body" class="divide-y divide-slate-100 text-sm">
+                                    <!-- Diisi JavaScript -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Kontrol Database Sistem -->
+                    <div class="space-y-4">
+                        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200/80 space-y-4">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-10 h-10 rounded-xl bg-pesantren-100 text-pesantren-700 flex items-center justify-center text-lg">
+                                    <i class="fa-solid fa-database"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display font-bold text-base text-slate-800">Database Sistem</h3>
+                                    <p class="text-xs text-slate-500">Penyimpanan lokal & cloud multi-HP</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-2.5 text-center">
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <p id="db-count-santri" class="font-display font-extrabold text-xl text-pesantren-700">0</p>
+                                    <p class="text-[11px] font-semibold text-slate-500">Total Santri</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <p id="db-count-staff" class="font-display font-extrabold text-xl text-amber-600">0</p>
+                                    <p class="text-[11px] font-semibold text-slate-500">Akun Petugas</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <p id="db-count-tx" class="font-display font-extrabold text-xl text-sky-700">0</p>
+                                    <p class="text-[11px] font-semibold text-slate-500">Log Transaksi</p>
+                                </div>
+                                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">
+                                    <p id="db-count-absensi" class="font-display font-extrabold text-xl text-indigo-700">0</p>
+                                    <p class="text-[11px] font-semibold text-slate-500">Log Absensi</p>
+                                </div>
+                            </div>
+
+                            <div class="space-y-2.5 pt-2">
+                                <button onclick="openCloudConfigModal()" class="w-full py-2.5 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-pesantren-950 font-bold text-xs shadow-sm transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cloud"></i> Hubungkan Cloud Real-Time (Multi-HP)
+                                </button>
+                                <button onclick="exportFullDatabaseJson()" class="w-full py-2.5 px-4 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-sm transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-cloud-arrow-down"></i> Backup Full Database (.JSON)
+                                </button>
+                                <label class="w-full py-2.5 px-4 rounded-xl bg-sky-50 hover:bg-sky-600 text-sky-700 hover:text-white border border-sky-200 font-bold text-xs transition flex items-center justify-center gap-2 cursor-pointer">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i> Restore Database (.JSON)
+                                    <input type="file" accept=".json" onchange="importFullDatabaseJson(event)" class="hidden">
+                                </label>
+                                <button onclick="resetDemoDatabase()" class="w-full py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold text-xs transition flex items-center justify-center gap-2">
+                                    <i class="fa-solid fa-rotate"></i> Reset ke Data Awal Demo
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- ================================================================= -->
+        <!-- BOTTOM NAVIGATION BAR (IKON / LOGO SAJA)                          -->
+        <!-- ================================================================= -->
+        <nav aria-label="Menu Navigasi Utama" class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 z-30 shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+            <div class="max-w-lg mx-auto px-3 py-2 flex items-center justify-around">
+                <button onclick="switchTab('pos')" data-tab="pos" title="Kasir & Pembayaran KTS" aria-label="Kasir & Pembayaran KTS" class="nav-tab-btn group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg transition-all bg-pesantren-600 text-white shadow-md">
+                    <i class="fa-solid fa-cash-register"></i>
+                </button>
+                <button onclick="switchTab('absensi')" data-tab="absensi" title="Absensi Kegiatan Pondok" aria-label="Absensi Kegiatan Pondok" class="nav-tab-btn group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg transition-all text-slate-500 hover:bg-slate-100">
+                    <i class="fa-solid fa-clipboard-user"></i>
+                </button>
+                <button onclick="switchTab('topup')" data-tab="topup" title="Isi Saldo & Tarik Tunai" aria-label="Isi Saldo & Tarik Tunai" class="nav-tab-btn group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg transition-all text-slate-500 hover:bg-slate-100">
+                    <i class="fa-solid fa-wallet"></i>
+                </button>
+                <button onclick="switchTab('santri')" data-tab="santri" title="Database & Cetak KTS" aria-label="Database & Cetak KTS" class="nav-tab-btn group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg transition-all text-slate-500 hover:bg-slate-100">
+                    <i class="fa-solid fa-id-card"></i>
+                </button>
+                <button onclick="switchTab('history')" data-tab="history" title="Laporan & Riwayat Keuangan" aria-label="Laporan & Riwayat Keuangan" class="nav-tab-btn group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg transition-all text-slate-500 hover:bg-slate-100">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </button>
+                <button onclick="switchTab('users')" data-tab="users" title="Pengguna & Database (Superadmin)" aria-label="Pengguna & Database (Superadmin)" class="nav-tab-btn group relative w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-lg transition-all text-slate-500 hover:bg-slate-100">
+                    <i class="fa-solid fa-users-gear"></i>
+                </button>
+            </div>
+        </nav>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: KAMERA PEMINDAI QR CODE KTS (HP / LAPTOP)                    -->
+    <!-- ===================================================================== -->
+    <div id="qr-scanner-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div>
+                    <h3 class="font-display font-bold text-base text-slate-800">Pemindai QR Code KTS</h3>
+                    <p id="scanner-mode-label" class="text-[11px] text-pesantren-700 font-semibold">Arahkan kamera HP ke QR Code di KTS santri</p>
+                </div>
+                <button onclick="closeQrScannerModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Area Kamera Live -->
+            <div class="bg-slate-900 rounded-2xl overflow-hidden relative min-h-[220px] flex flex-col items-center justify-center">
+                <div id="qr-reader" class="w-full"></div>
+                <div id="camera-placeholder" class="p-6 text-center text-white space-y-3">
+                    <i class="fa-solid fa-camera text-3xl text-gold-400"></i>
+                    <p class="text-xs text-slate-300">Tekan tombol di bawah untuk mengaktifkan kamera HP</p>
+                    <button onclick="startHtml5Camera()" class="px-4 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-500 text-xs font-bold text-white shadow">
+                        Aktifkan Kamera HP
+                    </button>
+                </div>
+            </div>
+
+            <!-- Input Manual NIS -->
+            <div class="flex gap-2">
+                <input type="text" id="manual-nis-input" placeholder="Atau ketik NIS (Contoh: 2026001)" class="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono">
+                <button onclick="submitManualNisScan()" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-xs font-bold">Cek NIS</button>
+            </div>
+
+            <!-- Simulasi Tap Cepat Tanpa Kamera -->
+            <div class="pt-2 border-t border-slate-100">
+                <p class="text-[11px] font-bold text-slate-400 uppercase mb-2">Uji Cepat Tap QR Santri:</p>
+                <div id="quick-scan-list" class="grid grid-cols-2 gap-1.5 max-h-32 overflow-y-auto">
+                    <!-- Diisi JavaScript -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1B: POP-UP VERIFIKASI WAJAH PEMEGANG KTS SETELAH SCAN QR        -->
+    <!-- ===================================================================== -->
+    <div id="scan-result-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl text-center space-y-4 border-2 border-emerald-500/40">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-pesantren-800 text-xs font-bold">
+                <i class="fa-solid fa-circle-check text-emerald-600"></i> Identitas Pemegang KTS Terverifikasi
+            </div>
+
+            <!-- Foto Wajah Besar -->
+            <div class="relative mx-auto w-32 h-40">
+                <img id="scan-verify-photo" src="https://placehold.co/150x180/065f46/fbbf24?text=MF" alt="Wajah Pemegang KTS" class="w-32 h-40 rounded-2xl object-cover border-4 border-pesantren-600 shadow-lg mx-auto">
+                <span id="scan-verify-status" class="absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-600 text-white shadow">Aktif</span>
+            </div>
+
+            <div>
+                <h3 id="scan-verify-name" class="font-display font-extrabold text-lg text-slate-800">Muhammad Farhan Al-Fatih</h3>
+                <p id="scan-verify-nis" class="font-mono text-xs font-bold text-pesantren-700 mt-0.5">NIS: 2026001</p>
+                <p id="scan-verify-detail" class="text-xs text-slate-500 mt-1">Asrama Al-Ghazali 04 • Kelas 3 Wustha</p>
+            </div>
+
+            <div class="bg-slate-50 rounded-2xl p-3 border border-slate-200/80">
+                <p class="text-[11px] text-slate-500">Saldo KTS Saat Ini</p>
+                <p id="scan-verify-balance" class="font-display font-extrabold text-xl text-pesantren-700">Rp 250.000</p>
+            </div>
+
+            <button onclick="closeScanResultModal()" class="w-full py-3 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-md transition">
+                Cocok & Lanjutkan
+            </button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: VERIFIKASI PIN 6-DIGIT SANTRI                                -->
+    <!-- ===================================================================== -->
+    <div id="pin-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-xs w-full p-6 shadow-2xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center text-xl mx-auto">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+            <div>
+                <h3 class="font-display font-bold text-base text-slate-800">Masukkan PIN KTS Santri</h3>
+                <p id="pin-modal-subtitle" class="text-xs text-slate-500 mt-1">Default demo: 123456</p>
+            </div>
+            <input type="password" id="santri-pin-input" maxlength="6" inputmode="numeric" placeholder="••••••" class="w-full text-center tracking-[0.5em] font-mono text-xl font-bold py-3 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pesantren-600">
+            <div class="flex gap-2">
+                <button onclick="closePinModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs">Batal</button>
+                <button id="pin-confirm-btn" onclick="verifyPinAndPay()" class="flex-1 py-2.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-xs shadow-sm">Konfirmasi</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: REGISTRASI SANTRI BARU (DENGAN UPLOAD FOTO WAJAH)            -->
+    <!-- ===================================================================== -->
+    <div id="add-santri-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-800">Registrasi Data Santri & KTS</h3>
+                <button onclick="closeAddSantriModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddSantri(event)" class="space-y-4 mt-4">
+                <!-- Upload Foto Wajah KTS -->
+                <div class="flex items-center gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200/80">
+                    <img id="new-photo-preview" src="https://placehold.co/150x180/065f46/fbbf24?text=FOTO" alt="Preview Foto" class="w-16 h-20 rounded-xl object-cover border-2 border-pesantren-500 shrink-0">
+                    <div class="flex-1 space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">Foto Wajah Pemegang KTS</label>
+                        <p class="text-[11px] text-slate-500">Muncul di kartu KTS dan layar HP saat QR dipindai.</p>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold cursor-pointer transition">
+                            <i class="fa-solid fa-camera"></i> Pilih / Ambil Foto
+                            <input type="file" id="new-photo-input" accept="image/*" onchange="handlePhotoUpload(event, 'new-photo-preview')" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Santri</label>
+                        <input type="text" id="new-name" required placeholder="Contoh: Ahmad Zaki" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Induk Santri (NIS)</label>
+                        <input type="text" id="new-nis" required placeholder="Contoh: 2026005" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Asrama / Kobong</label>
+                        <input type="text" id="new-asrama" required placeholder="Contoh: Al-Ghazali 02" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Marhalah</label>
+                        <input type="text" id="new-kelas" required placeholder="Contoh: 2 Wustha" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Santri</label>
+                        <input type="text" id="new-wali" placeholder="Contoh: Bpk. H. Sulaiman" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Wali (628xxx)</label>
+                        <input type="tel" id="new-wa" placeholder="Contoh: 6281234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Saldo Awal (Rp)</label>
+                        <input type="number" id="new-balance" required value="100000" min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Limit Harian (Rp)</label>
+                        <input type="number" id="new-limit" required value="25000" min="5000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">PIN KTS (6 Digit)</label>
+                        <input type="text" id="new-pin" required maxlength="6" pattern="\d{6}" value="123456" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddSantriModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="bg-pesantren-600 hover:bg-pesantren-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Simpan & Aktifkan KTS</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: EDIT DATA SANTRI & UBAH FOTO WAJAH KTS                       -->
+    <!-- ===================================================================== -->
+    <div id="edit-santri-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-user-pen"></i>
+                    </div>
+                    <h3 class="font-display font-bold text-lg text-slate-800">Edit Data Santri & KTS</h3>
+                </div>
+                <button onclick="closeEditSantriModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleEditSantri(event)" class="space-y-4 mt-4">
+                <input type="hidden" id="edit-santri-id">
+
+                <!-- Ubah Foto Wajah KTS -->
+                <div class="flex items-center gap-4 bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200/80">
+                    <img id="edit-photo-preview" src="https://placehold.co/150x180/065f46/fbbf24?text=FOTO" alt="Preview Foto" class="w-16 h-20 rounded-xl object-cover border-2 border-amber-500 shrink-0">
+                    <div class="flex-1 space-y-1.5">
+                        <label class="block text-xs font-bold text-slate-700">Foto Wajah Pemegang KTS</label>
+                        <p class="text-[11px] text-slate-500">Ganti foto wajah santri untuk kartu & verifikasi scan QR.</p>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold cursor-pointer transition">
+                            <i class="fa-solid fa-camera"></i> Ganti Foto Wajah
+                            <input type="file" id="edit-photo-input" accept="image/*" onchange="handlePhotoUpload(event, 'edit-photo-preview')" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Santri</label>
+                        <input type="text" id="edit-name" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nomor Induk Santri (NIS)</label>
+                        <input type="text" id="edit-nis" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Asrama / Kobong</label>
+                        <input type="text" id="edit-asrama" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kelas / Marhalah</label>
+                        <input type="text" id="edit-kelas" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Wali Santri</label>
+                        <input type="text" id="edit-wali" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">No. WhatsApp Wali (628xxx)</label>
+                        <input type="tel" id="edit-wa" placeholder="6281234567890" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Saldo KTS (Rp)</label>
+                        <input type="number" id="edit-balance" required min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-pesantren-700 focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Limit Harian (Rp)</label>
+                        <input type="number" id="edit-limit" required min="0" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">PIN KTS (6 Digit)</label>
+                        <input type="text" id="edit-pin" required maxlength="6" pattern="\d{6}" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-pesantren-500">
+                    </div>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeEditSantriModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="bg-amber-500 hover:bg-amber-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i> Simpan Perubahan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: TAMBAH PETUGAS / PENGGUNA HP (KHUSUS SUPERADMIN)             -->
+    <!-- ===================================================================== -->
+    <div id="add-staff-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-800">Tambah Pengguna Petugas HP</h3>
+                <button onclick="closeAddStaffModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddStaff(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap Petugas</label>
+                    <input type="text" id="staff-new-name" required placeholder="Contoh: Ust. Zainal Abidin" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Username Login</label>
+                        <input type="text" id="staff-new-username" required placeholder="Contoh: kasir2" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">PIN HP (4 Digit)</label>
+                        <input type="text" id="staff-new-pin" required maxlength="4" pattern="\d{4}" placeholder="3333" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-mono">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Peran & Hak Akses Menu</label>
+                    <select id="staff-new-role" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                        <option value="kasir">Kasir Kantin / Koperasi (POS & Laporan)</option>
+                        <option value="bendahara">Bendahara (Top-Up, Tarik Tunai & Laporan)</option>
+                        <option value="keamanan">Keamanan / Guru (Absensi QR Saja)</option>
+                        <option value="superadmin">Superadmin (Semua Akses Penuh)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan Perangkat HP</label>
+                    <input type="text" id="staff-new-device" required placeholder="Contoh: HP Kantin Putri" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddStaffModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="bg-pesantren-600 hover:bg-pesantren-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Simpan Petugas</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6: TAMBAH PRODUK / ITEM KANTIN & KOPERASI                       -->
+    <!-- ===================================================================== -->
+    <div id="add-product-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <h3 class="font-display font-bold text-lg text-slate-800">Tambah Item Kantin / Koperasi</h3>
+                <button onclick="closeAddProductModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <form onsubmit="handleAddProduct(event)" class="space-y-4 mt-4">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Item / Makanan / Kitab</label>
+                    <input type="text" id="prod-new-name" required placeholder="Contoh: Nasi Goreng Santri" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Harga (Rp)</label>
+                        <input type="number" id="prod-new-price" required min="500" step="500" placeholder="10000" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <select id="prod-new-category" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                            <option value="kantin">Kantin</option>
+                            <option value="koperasi">Koperasi & Kitab</option>
+                            <option value="tagihan">Syahriah / SPP</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeAddProductModal()" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="bg-pesantren-600 hover:bg-pesantren-700 text-white px-5 py-2.5 rounded-xl text-sm font-semibold shadow-sm">Simpan Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 7: PENGATURAN SINKRONISASI CLOUD REAL-TIME (FIREBASE)           -->
+    <!-- ===================================================================== -->
+    <div id="cloud-config-modal" class="fixed inset-0 bg-slate-900/75 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-display font-bold text-base text-slate-800">Sinkronisasi Cloud Real-Time</h3>
+                        <p class="text-[11px] text-slate-500">Hubungkan database antar-HP Kasir, Bendahara & Keamanan</p>
+                    </div>
+                </div>
+                <button onclick="closeCloudConfigModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-xs text-emerald-900 space-y-1">
+                <p class="font-bold"><i class="fa-solid fa-circle-info mr-1"></i> Mengapa data di Android WebView bisa ter-reset?</p>
+                <p class="text-[11px] leading-relaxed">Beberapa pembuat APK Android membersihkan cache saat aplikasi ditutup. Dengan menghubungkan <b>Firebase Firestore (Gratis)</b> di bawah ini, seluruh data saldo, foto santri, absensi, dan transaksi tersimpan permanen di server dan sinkron otomatis ke semua HP!</p>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Kode ID Pondok (Nama Ruang Sinkronisasi)</label>
+                    <input type="text" id="cloud-pondok-id" value="e-kts-emha" placeholder="contoh: e-kts-emha" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono">
+                    <p class="text-[10px] text-slate-400 mt-0.5">Gunakan Kode ID Pondok yang sama di semua HP petugas agar datanya menyatu.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Tempel Konfigurasi Firebase (JSON / firebaseConfig)</label>
+                    <textarea id="cloud-firebase-json" rows="5" placeholder='{"apiKey": "AIzaSy...", "authDomain": "...", "projectId": "...", "storageBucket": "...", "messagingSenderId": "...", "appId": "..."}' class="w-full p-3 rounded-xl border border-slate-200 text-[11px] font-mono focus:outline-none focus:ring-2 focus:ring-pesantren-500"></textarea>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <button type="button" onclick="disconnectCloudSync()" class="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+                    Putuskan Cloud
+                </button>
+                <div class="flex gap-2">
+                    <button type="button" onclick="closeCloudConfigModal()" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Tutup</button>
+                    <button type="button" onclick="saveAndConnectCloud()" class="px-4 py-2 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white text-xs font-bold shadow">
+                        Simpan & Sinkronkan Sekarang
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- TOAST NOTIFICATION (PENGGANTI ALERT)                                  -->
+    <!-- ===================================================================== -->
+    <div id="toast-container" class="fixed top-20 right-4 z-50 space-y-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT LOGIC + INDEXEDDB + LOCALSTORAGE + FIREBASE CLOUD SYNC     -->
+    <!-- ===================================================================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        window.FirebaseSDK = {
+            initializeApp,
+            getAuth,
+            signInAnonymously,
+            signInWithCustomToken,
+            getFirestore,
+            doc,
+            setDoc,
+            onSnapshot
+        };
+
+        if (typeof window.initCloudSyncIfConfigured === 'function') {
+            window.initCloudSyncIfConfigured();
+        }
+    </script>
+    <script>
+        const STORAGE_KEY = 'ekts_pesantren_v2_db';
+        const CLOUD_CFG_KEY = 'ekts_pesantren_cloud_cfg';
+        const IDB_NAME = 'EKTS_Pesantren_Permanent_DB';
+        const IDB_STORE = 'state_store';
+
+        // =====================================================================
+        // TEMPEL KONFIGURASI FIREBASE ANDA DI BAWAH INI (OTOMATIS DI SEMUA HP)
+        // =====================================================================
+        const DEFAULT_PONDOK_ID = "e-kts-emha";
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyD6izgkA1duvtHp7SC-Nte7xfMPYjkql5E",
+            authDomain: "e-kts-emha.firebaseapp.com",
+            projectId: "e-kts-emha",
+            storageBucket: "e-kts-emha.firebasestorage.app",
+            messagingSenderId: "209227844653",
+            appId: "1:209227844653:web:05ccfe72175583a4707ca4",
+            measurementId: "G-0JCK2K4P90"
+        };
+        // =====================================================================
+
+        // 1. DATA AKUN PETUGAS & HAK AKSES BERBASIS PERAN
+        const initialStaffAccounts = [
+            {
+                username: 'superadmin',
+                pin: '9999',
+                name: 'Ust. H. Ahmad Fauzi',
+                roleLabel: 'Superadmin',
+                device: 'HP Pengasuh / Admin Utama',
+                allowedTabs: ['pos', 'absensi', 'topup', 'santri', 'history', 'users'],
+                defaultTab: 'pos'
+            },
+            {
+                username: 'bendahara',
+                pin: '1234',
+                name: 'Ust. Abdul Karim',
+                roleLabel: 'Bendahara',
+                device: 'HP Loket Keuangan',
+                allowedTabs: ['topup', 'history'],
+                defaultTab: 'topup'
+            },
+            {
+                username: 'kasir1',
+                pin: '1111',
+                name: 'Kang Hasan Basri',
+                roleLabel: 'Kasir Kantin',
+                device: 'HP Kasir Kantin Putra',
+                allowedTabs: ['pos', 'history'],
+                defaultTab: 'pos'
+            },
+            {
+                username: 'ustadz1',
+                pin: '2222',
+                name: 'Ust. Ridwan Kamil',
+                roleLabel: 'Keamanan & Guru',
+                device: 'HP Gerbang & Madrasah',
+                allowedTabs: ['absensi'],
+                defaultTab: 'absensi'
+            }
+        ];
+
+        // 2. DATA SANTRI AWAL
+        const initialSantriList = [
+            {
+                id: 1,
+                nis: '2026001',
+                qrCode: 'KTS-2026001',
+                name: 'Muhammad Farhan Al-Fatih',
+                asrama: 'Al-Ghazali 04',
+                kelas: '3 Wustha',
+                wali: 'Bpk. H. Abdullah (Demak)',
+                waliWa: '6281234567890',
+                balance: 250000,
+                dailyLimit: 30000,
+                spentToday: 5000,
+                lastSpentDate: new Date().toISOString().slice(0, 10),
+                pin: '123456',
+                status: 'Aktif',
+                avatar: 'https://placehold.co/150x180/065f46/fbbf24?text=MF'
+            },
+            {
+                id: 2,
+                nis: '2026002',
+                qrCode: 'KTS-2026002',
+                name: 'Aisyah Humaira Az-Zahra',
+                asrama: 'Khadijah 02',
+                kelas: '2 Ulya',
+                wali: 'Bpk. Drs. Mahmud (Kudus)',
+                waliWa: '6281298765432',
+                balance: 420000,
+                dailyLimit: 35000,
+                spentToday: 0,
+                lastSpentDate: new Date().toISOString().slice(0, 10),
+                pin: '123456',
+                status: 'Aktif',
+                avatar: 'https://placehold.co/150x180/065f46/fbbf24?text=AH'
+            },
+            {
+                id: 3,
+                nis: '2026003',
+                qrCode: 'KTS-2026003',
+                name: 'Zaidan Ar-Rasyid',
+                asrama: 'Ibnu Sina 01',
+                kelas: '1 Wustha',
+                wali: 'Ibu Hj. Siti Aminah (Semarang)',
+                waliWa: '6281311223344',
+                balance: 45000,
+                dailyLimit: 20000,
+                spentToday: 15000,
+                lastSpentDate: new Date().toISOString().slice(0, 10),
+                pin: '123456',
+                status: 'Aktif',
+                avatar: 'https://placehold.co/150x180/065f46/fbbf24?text=ZA'
+            },
+            {
+                id: 4,
+                nis: '2026004',
+                qrCode: 'KTS-2026004',
+                name: 'Bilal Al-Habsyi',
+                asrama: 'Al-Farabi 03',
+                kelas: '3 Ulya',
+                wali: 'Bpk. H. Lukman (Pati)',
+                waliWa: '6281555667788',
+                balance: 180000,
+                dailyLimit: 30000,
+                spentToday: 0,
+                lastSpentDate: new Date().toISOString().slice(0, 10),
+                pin: '123456',
+                status: 'Diblokir',
+                avatar: 'https://placehold.co/150x180/065f46/fbbf24?text=BA'
+            }
+        ];
+
+        // 3. DATA ITEM KASIR AWAL
+        const initialPosProducts = [
+            { id: 101, name: 'Nasi Soto Ayam Kantin', price: 8000, category: 'kantin', icon: 'fa-bowl-food' },
+            { id: 102, name: 'Paket Lauk & Sayur', price: 7000, category: 'kantin', icon: 'fa-utensils' },
+            { id: 103, name: 'Roti Bakar & Susu', price: 5000, category: 'kantin', icon: 'fa-mug-hot' },
+            { id: 104, name: 'Air Mineral Botol', price: 3000, category: 'kantin', icon: 'fa-bottle-water' },
+            { id: 201, name: 'Kitab Safinatun Najah', price: 15000, category: 'koperasi', icon: 'fa-book-quran' },
+            { id: 202, name: 'Buku Tulis & Pulpen', price: 6000, category: 'koperasi', icon: 'fa-pen-nib' },
+            { id: 203, name: 'Perlengkapan Mandi', price: 12000, category: 'koperasi', icon: 'fa-pump-soap' },
+            { id: 301, name: 'Syahriah Bulanan', price: 150000, category: 'tagihan', icon: 'fa-file-invoice-dollar' },
+            { id: 302, name: 'Kas Asrama & Kebersihan', price: 10000, category: 'tagihan', icon: 'fa-hand-holding-heart' }
+        ];
+
+        const initialTransactions = [
+            {
+                time: 'Hari ini, 07:15',
+                santriName: 'Muhammad Farhan Al-Fatih',
+                nis: '2026001',
+                desc: 'Roti Bakar & Susu (Kantin)',
+                type: 'Debit',
+                amount: 5000,
+                balanceAfter: 250000
+            },
+            {
+                time: 'Kemarin, 16:30',
+                santriName: 'Aisyah Humaira Az-Zahra',
+                nis: '2026002',
+                desc: 'Top-Up Transfer VA Wali',
+                type: 'Kredit',
+                amount: 200000,
+                balanceAfter: 420000
+            }
+        ];
+
+        const initialAbsensi = [
+            {
+                time: '06:55',
+                santriName: 'Muhammad Farhan Al-Fatih',
+                nis: '2026001',
+                asrama: 'Al-Ghazali 04',
+                session: 'Masuk Sekolah Formal (MTs / MA)',
+                status: 'Hadir'
+            },
+            {
+                time: '07:03',
+                santriName: 'Zaidan Ar-Rasyid',
+                nis: '2026003',
+                asrama: 'Ibnu Sina 01',
+                session: 'Masuk Sekolah Formal (MTs / MA)',
+                status: 'Terlambat'
+            }
+        ];
+
+        // STATE UTAMA APLIKASI
+        let staffAccounts = [];
+        let santriList = [];
+        let posProducts = [];
+        let transactionHistory = [];
+        let absensiLogs = [];
+
+        let currentStaff = null;
+        let activeSantriId = 1;
+        let previewSantriId = 1;
+        let currentTab = 'pos';
+        let currentCategory = 'all';
+        let walletMode = 'topup';
+        let pendingPinPurpose = 'pos';
+        let uploadedNewPhotoUrl = '';
+        let uploadedEditPhotoUrl = '';
+        let cart = [];
+        let selectedAbsensiStatus = 'Hadir';
+        let scannerContext = 'auto';
+        let html5QrCodeInstance = null;
+
+        // VARIABEL KONEKSI CLOUD REAL-TIME
+        let cloudDb = null;
+        let cloudDocRef = null;
+        let unsubscribeCloud = null;
+        let isApplyingRemoteUpdate = false;
+        let lastSyncTimestamp = 0;
+
+        // =====================================================================
+        // PENYIMPANAN GANDA PERMANEN (INDEXEDDB + LOCALSTORAGE + FIREBASE CLOUD)
+        // =====================================================================
+        function openIndexedDb() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) return reject('IndexedDB tidak didukung');
+                const req = indexedDB.open(IDB_NAME, 1);
+                req.onupgradeneeded = (e) => {
+                    const db = e.target.result;
+                    if (!db.objectStoreNames.contains(IDB_STORE)) {
+                        db.createObjectStore(IDB_STORE);
+                    }
+                };
+                req.onsuccess = () => resolve(req.result);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function saveToIndexedDb(payload) {
+            try {
+                const db = await openIndexedDb();
+                const tx = db.transaction(IDB_STORE, 'readwrite');
+                tx.objectStore(IDB_STORE).put(payload, STORAGE_KEY);
+            } catch (e) {
+                console.warn('IndexedDB save skip:', e);
+            }
+        }
+
+        async function loadFromIndexedDb() {
+            try {
+                const db = await openIndexedDb();
+                return await new Promise((resolve) => {
+                    const tx = db.transaction(IDB_STORE, 'readonly');
+                    const req = tx.objectStore(IDB_STORE).get(STORAGE_KEY);
+                    req.onsuccess = () => resolve(req.result || null);
+                    req.onerror = () => resolve(null);
+                });
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function applyParsedState(parsed) {
+            if (!parsed) return false;
+            staffAccounts = Array.isArray(parsed.staffAccounts) && parsed.staffAccounts.length ? parsed.staffAccounts : JSON.parse(JSON.stringify(initialStaffAccounts));
+            santriList = Array.isArray(parsed.santriList) && parsed.santriList.length ? parsed.santriList : JSON.parse(JSON.stringify(initialSantriList));
+            posProducts = Array.isArray(parsed.posProducts) && parsed.posProducts.length ? parsed.posProducts : JSON.parse(JSON.stringify(initialPosProducts));
+            transactionHistory = Array.isArray(parsed.transactionHistory) ? parsed.transactionHistory : JSON.parse(JSON.stringify(initialTransactions));
+            absensiLogs = Array.isArray(parsed.absensiLogs) ? parsed.absensiLogs : JSON.parse(JSON.stringify(initialAbsensi));
+            if (parsed.updatedAt) lastSyncTimestamp = parsed.updatedAt;
+            return true;
+        }
+
+        async function loadDatabaseFromStorage() {
+            let loaded = false;
+
+            const idbData = await loadFromIndexedDb();
+            if (idbData) {
+                loaded = applyParsedState(idbData);
+            }
+
+            if (!loaded) {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        loaded = applyParsedState(JSON.parse(raw));
+                    }
+                } catch (e) {}
+            }
+
+            if (!loaded) {
+                staffAccounts = JSON.parse(JSON.stringify(initialStaffAccounts));
+                santriList = JSON.parse(JSON.stringify(initialSantriList));
+                posProducts = JSON.parse(JSON.stringify(initialPosProducts));
+                transactionHistory = JSON.parse(JSON.stringify(initialTransactions));
+                absensiLogs = JSON.parse(JSON.stringify(initialAbsensi));
+                saveDatabaseToStorage();
+            }
+
+            checkAndResetDailyLimits();
+        }
+
+        function saveDatabaseToStorage() {
+            const nowTs = Date.now();
+            const payload = {
+                updatedAt: nowTs,
+                staffAccounts,
+                santriList,
+                posProducts,
+                transactionHistory,
+                absensiLogs
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {
+                console.warn('localStorage penuh:', e);
+            }
+
+            saveToIndexedDb(payload);
+
+            if (cloudDocRef && window.FirebaseSDK && !isApplyingRemoteUpdate) {
+                lastSyncTimestamp = nowTs;
+                window.FirebaseSDK.setDoc(cloudDocRef, payload, { merge: true }).catch(err => {
+                    console.warn('Gagal unggah ke Cloud:', err);
+                    updateCloudBadgeStatus('offline');
+                });
+            }
+        }
+
+        function updateCloudBadgeStatus(status) {
+            const badge = document.getElementById('cloud-sync-badge');
+            if (!badge) return;
+            if (status === 'connected') {
+                badge.className = 'cursor-pointer px-2 py-0.5 text-[9px] font-bold bg-emerald-500 text-pesantren-950 rounded-md flex items-center gap-1 shadow-sm';
+                badge.innerHTML = '<i class="fa-solid fa-cloud-check"></i> <span>Cloud Real-Time</span>';
+            } else if (status === 'connecting') {
+                badge.className = 'cursor-pointer px-2 py-0.5 text-[9px] font-bold bg-amber-400 text-pesantren-950 rounded-md flex items-center gap-1';
+                badge.innerHTML = '<i class="fa-solid fa-arrows-rotate fa-spin"></i> <span>Menyinkronkan...</span>';
+            } else if (status === 'offline') {
+                badge.className = 'cursor-pointer px-2 py-0.5 text-[9px] font-bold bg-rose-600 text-white rounded-md flex items-center gap-1';
+                badge.innerHTML = '<i class="fa-solid fa-cloud-slash"></i> <span>Offline (Lokal)</span>';
+            } else {
+                badge.className = 'cursor-pointer px-2 py-0.5 text-[9px] font-bold bg-emerald-700 text-emerald-100 rounded-md flex items-center gap-1';
+                badge.innerHTML = '<i class="fa-solid fa-database"></i> <span>Lokal Permanen</span>';
+            }
+        }
+
+        function openCloudConfigModal() {
+            if (currentStaff && currentStaff.roleLabel !== 'Superadmin') {
+                showToast('Khusus Superadmin', 'Pengaturan server sinkronisasi hanya dapat diubah oleh Superadmin.', 'info');
+                return;
+            }
+            try {
+                const savedCfg = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+                if (savedCfg.pondokId) document.getElementById('cloud-pondok-id').value = savedCfg.pondokId;
+                if (savedCfg.firebaseConfig) document.getElementById('cloud-firebase-json').value = JSON.stringify(savedCfg.firebaseConfig, null, 2);
+            } catch (e) {}
+
+            document.getElementById('cloud-config-modal').classList.remove('hidden');
+            document.getElementById('cloud-config-modal').classList.add('flex');
+        }
+
+        function closeCloudConfigModal() {
+            document.getElementById('cloud-config-modal').classList.add('hidden');
+            document.getElementById('cloud-config-modal').classList.remove('flex');
+        }
+
+        function parseFirebaseConfigInput(rawText) {
+            let cleaned = rawText.trim();
+            const firstBrace = cleaned.indexOf('{');
+            const lastBrace = cleaned.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1) {
+                cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+            }
+            cleaned = cleaned.replace(/(['"])?([a-zA-Z0-9_]+)(['"])?\s*:/g, '"$2":');
+            cleaned = cleaned.replace(/'/g, '"');
+            cleaned = cleaned.replace(/,\s*}/g, '}');
+            return JSON.parse(cleaned);
+        }
+
+        async function saveAndConnectCloud() {
+            const pondokId = document.getElementById('cloud-pondok-id').value.trim().toLowerCase().replace(/[^a-z0-9-_]/g, '') || 'default-pondok';
+            const rawJson = document.getElementById('cloud-firebase-json').value.trim();
+
+            if (!rawJson) {
+                showToast('Konfigurasi Kosong', 'Tempelkan kode firebaseConfig terlebih dahulu.', 'error');
+                return;
+            }
+
+            try {
+                const firebaseConfig = parseFirebaseConfigInput(rawJson);
+                if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
+                    throw new Error('apiKey atau projectId tidak ditemukan');
+                }
+                localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify({ pondokId, firebaseConfig }));
+                closeCloudConfigModal();
+                await connectToFirebaseCloud(pondokId, firebaseConfig, true);
+            } catch (err) {
+                showToast('Format Config Salah', 'Pastikan Anda menyalin objek { apiKey: "...", projectId: "..." } dari Firebase.', 'error');
+            }
+        }
+
+        function disconnectCloudSync() {
+            if (unsubscribeCloud) {
+                unsubscribeCloud();
+                unsubscribeCloud = null;
+            }
+            cloudDb = null;
+            cloudDocRef = null;
+            localStorage.removeItem(CLOUD_CFG_KEY);
+            updateCloudBadgeStatus('local');
+            closeCloudConfigModal();
+            showToast('Cloud Diputuskan', 'Aplikasi kembali menggunakan penyimpanan lokal perangkat.', 'info');
+        }
+
+        async function connectToFirebaseCloud(pondokId, firebaseConfig, pushLocalIfEmpty = false) {
+            if (!window.FirebaseSDK) return;
+            updateCloudBadgeStatus('connecting');
+
+            try {
+                const { initializeApp, getAuth, signInAnonymously, getFirestore, doc, setDoc, onSnapshot } = window.FirebaseSDK;
+                const app = initializeApp(firebaseConfig, 'ekts-cloud-' + Date.now());
+
+                // Coba login anonim jika Authentication sudah diaktifkan di Firebase Console;
+                // jika belum diaktifkan (auth/configuration-not-found), tetap lanjutkan koneksi Firestore.
+                try {
+                    const auth = getAuth(app);
+                    await signInAnonymously(auth);
+                } catch (authErr) {
+                    console.warn('Info Auth Firebase (lewati jika Test Mode Firestore aktif):', authErr.code || authErr.message);
+                }
+
+                cloudDb = getFirestore(app);
+                const appId = firebaseConfig.appId || 'ekts-pesantren-app';
+                cloudDocRef = doc(cloudDb, 'artifacts', appId, 'public', 'data', 'ekts_sync', pondokId);
+
+                if (unsubscribeCloud) unsubscribeCloud();
+
+                let firstSnapshotHandled = false;
+                unsubscribeCloud = onSnapshot(cloudDocRef, (snap) => {
+                    updateCloudBadgeStatus('connected');
+                    if (snap.exists()) {
+                        const remoteData = snap.data();
+                        if (remoteData && remoteData.updatedAt && remoteData.updatedAt > lastSyncTimestamp) {
+                            isApplyingRemoteUpdate = true;
+                            applyParsedState(remoteData);
+                            try { localStorage.setItem(STORAGE_KEY, JSON.stringify(remoteData)); } catch (e) {}
+                            saveToIndexedDb(remoteData);
+                            refreshAllViews();
+                            isApplyingRemoteUpdate = false;
+                            if (firstSnapshotHandled) {
+                                showToast('Data Tersinkron', 'Pembaruan terbaru dari perangkat lain diterima.', 'info');
+                            }
+                        }
+                    } else if (pushLocalIfEmpty) {
+                        saveDatabaseToStorage();
+                        showToast('Cloud Aktif', `Database berhasil diunggah ke ruang "${pondokId}".`);
+                    }
+                    firstSnapshotHandled = true;
+                }, (error) => {
+                    console.error('Firestore listener error:', error);
+                    updateCloudBadgeStatus('offline');
+                    showToast('Koneksi Cloud Tertunda', 'Periksa aturan Firestore atau koneksi internet.', 'error');
+                });
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                updateCloudBadgeStatus('offline');
+                showToast('Gagal Terhubung ke Cloud', err.message || 'Periksa konfigurasi Firebase Anda.', 'error');
+            }
+        }
+
+        window.initCloudSyncIfConfigured = async function() {
+            try {
+                // 1. Cek konfigurasi yang ditanam langsung di dalam kode (DEFAULT_FIREBASE_CONFIG)
+                if (typeof DEFAULT_FIREBASE_CONFIG !== 'undefined' && DEFAULT_FIREBASE_CONFIG.apiKey && DEFAULT_FIREBASE_CONFIG.projectId) {
+                    const pId = (typeof DEFAULT_PONDOK_ID !== 'undefined' && DEFAULT_PONDOK_ID) ? DEFAULT_PONDOK_ID : 'default-pondok';
+                    await connectToFirebaseCloud(pId, DEFAULT_FIREBASE_CONFIG, true);
+                    return;
+                }
+                // 2. Cek environment variable bawaan (jika dijalankan di pratinjau)
+                if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+                    const envConfig = JSON.parse(__firebase_config);
+                    await connectToFirebaseCloud('default-pondok', envConfig, true);
+                    return;
+                }
+                // 3. Cek konfigurasi manual yang tersimpan di perangkat
+                const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || 'null');
+                if (saved && saved.firebaseConfig && saved.pondokId) {
+                    await connectToFirebaseCloud(saved.pondokId, saved.firebaseConfig, false);
+                }
+            } catch (e) {}
+        };
+
+        // =====================================================================
+        // HELPER & RESET LIMIT HARIAN
+        // =====================================================================
+        function formatRupiah(num) {
+            return 'Rp ' + (Number(num) || 0).toLocaleString('id-ID');
+        }
+
+        function showToast(title, message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-pesantren-900 text-white border-emerald-500',
+                error: 'bg-rose-900 text-white border-rose-500',
+                info: 'bg-slate-800 text-white border-amber-400'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-amber-400'
+            };
+            toast.className = `pointer-events-auto p-3.5 rounded-2xl shadow-xl border-l-4 ${colors[type] || colors.success} transition-all duration-300 transform translate-x-0`;
+            toast.innerHTML = `
+                <div class="flex items-start gap-2.5">
+                    <i class="fa-solid ${icons[type] || icons.success} mt-0.5 text-sm"></i>
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-xs">${title}</p>
+                        <p class="text-[11px] opacity-90 mt-0.5 leading-snug">${message}</p>
+                    </div>
+                </div>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateX(20px)';
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function checkAndResetDailyLimits() {
+            const todayStr = new Date().toISOString().slice(0, 10);
+            let changed = false;
+            santriList.forEach(s => {
+                if (s.lastSpentDate !== todayStr) {
+                    s.spentToday = 0;
+                    s.lastSpentDate = todayStr;
+                    changed = true;
+                }
+            });
+            if (changed) saveDatabaseToStorage();
+        }
+
+        function getActiveSantri() {
+            return santriList.find(s => s.id === activeSantriId) || santriList[0];
+        }
+
+        function refreshAllViews() {
+            if (!santriList.length) return;
+            if (!santriList.some(s => s.id === activeSantriId)) activeSantriId = santriList[0].id;
+            if (!santriList.some(s => s.id === previewSantriId)) previewSantriId = santriList[0].id;
+
+            renderActiveSantriBanner();
+            renderProducts();
+            renderCart();
+            renderAbsensiTable();
+            populateTopupSelect();
+            renderSantriTable();
+            renderCardPreview(previewSantriId);
+            renderHistoryTable();
+            renderStaffTable();
+            updateDatabaseStats();
+        }
+
+        // =====================================================================
+        // 1. LOGIN & OTORISASI PERANGKAT HP PETUGAS
+        // =====================================================================
+        function handleStaffLogin(event) {
+            event.preventDefault();
+            const username = document.getElementById('login-username').value.trim().toLowerCase();
+            const pin = document.getElementById('login-pin').value.trim();
+
+            const staff = staffAccounts.find(u => u.username.toLowerCase() === username && u.pin === pin);
+            if (!staff) {
+                showToast('Login Gagal', 'ID Petugas atau PIN 4-digit tidak sesuai.', 'error');
+                return;
+            }
+            loginSuccess(staff);
+        }
+
+        function quickLogin(username, pin) {
+            document.getElementById('login-username').value = username;
+            document.getElementById('login-pin').value = pin;
+            const staff = staffAccounts.find(u => u.username === username && u.pin === pin);
+            if (staff) loginSuccess(staff);
+        }
+
+        function loginSuccess(staff) {
+            currentStaff = staff;
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('main-app').classList.remove('hidden');
+            document.getElementById('header-staff-info').textContent = `${staff.name} (${staff.roleLabel}) • ${staff.device}`;
+
+            // Atur visibilitas tab berdasarkan hak akses peran
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                const tabKey = btn.getAttribute('data-tab');
+                if (staff.allowedTabs.includes(tabKey)) {
+                    btn.classList.remove('hidden');
+                } else {
+                    btn.classList.add('hidden');
+                }
+            });
+
+            refreshAllViews();
+            switchTab(staff.defaultTab || staff.allowedTabs[0]);
+            showToast(`Selamat Bertugas, ${staff.name}`, `Akses ${staff.roleLabel} aktif.`);
+        }
+
+        function logoutStaff() {
+            currentStaff = null;
+            closeQrScannerModal();
+            document.getElementById('main-app').classList.add('hidden');
+            document.getElementById('login-screen').classList.remove('hidden');
+            document.getElementById('login-pin').value = '';
+            showToast('Keluar Sistem', 'Sesi perangkat petugas telah diakhiri.', 'info');
+        }
+
+        function switchTab(tabName) {
+            if (currentStaff && !currentStaff.allowedTabs.includes(tabName)) {
+                showToast('Akses Dibatasi', 'Peran Anda tidak memiliki izin membuka menu ini.', 'error');
+                return;
+            }
+            currentTab = tabName;
+            document.querySelectorAll('.tab-content').forEach(sec => sec.classList.add('hidden'));
+            const activeSec = document.getElementById(`tab-${tabName}`);
+            if (activeSec) activeSec.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-tab-btn').forEach(btn => {
+                if (btn.getAttribute('data-tab') === tabName) {
+                    btn.classList.remove('text-slate-500', 'hover:bg-slate-100');
+                    btn.classList.add('bg-pesantren-600', 'text-white', 'shadow-md');
+                } else {
+                    btn.classList.remove('bg-pesantren-600', 'text-white', 'shadow-md');
+                    btn.classList.add('text-slate-500', 'hover:bg-slate-100');
+                }
+            });
+        }
+
+        // =====================================================================
+        // 2. BANNER SANTRI AKTIF & INFO WHATSAPP WALI
+        // =====================================================================
+        function renderActiveSantriBanner() {
+            const s = getActiveSantri();
+            if (!s) return;
+            document.getElementById('active-santri-avatar').src = s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS';
+            document.getElementById('active-santri-name').textContent = s.name;
+            document.getElementById('active-santri-meta').textContent = `NIS: ${s.nis} • Asrama ${s.asrama} • Kelas ${s.kelas}`;
+            document.getElementById('active-santri-balance').textContent = formatRupiah(s.balance);
+
+            const sisaLimit = Math.max(0, (s.dailyLimit || 0) - (s.spentToday || 0));
+            document.getElementById('active-santri-limit').textContent = formatRupiah(sisaLimit);
+
+            const badge = document.getElementById('active-santri-status-badge');
+            if (s.status === 'Aktif') {
+                badge.textContent = 'Aktif';
+                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-emerald-500 text-white';
+            } else {
+                badge.textContent = 'Diblokir';
+                badge.className = 'text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-rose-600 text-white';
+            }
+        }
+
+        function sendWhatsAppBalanceInfo() {
+            const s = getActiveSantri();
+            if (!s) return;
+            const phone = (s.waliWa || '').replace(/[^0-9]/g, '');
+            if (!phone) {
+                showToast('Nomor WA Kosong', 'Nomor WhatsApp wali santri belum diisi.', 'error');
+                return;
+            }
+            const text = encodeURIComponent(`Assalamu'alaikum Wr. Wb. Bapak/Ibu ${s.wali},\n\nInformasi Saldo E-KTS PP. Al-Hikmah:\n• Nama Santri: *${s.name}*\n• NIS: ${s.nis}\n• Sisa Saldo KTS: *${formatRupiah(s.balance)}*\n• Limit Jajan Harian: ${formatRupiah(s.dailyLimit)}\n\nTerima kasih.`);
+            window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
+        }
+
+        // =====================================================================
+        // 3. KASIR POS & PEMBAYARAN NON-TUNAI KTS
+        // =====================================================================
+        function filterProducts(category, btnEl) {
+            currentCategory = category;
+            document.querySelectorAll('.pos-cat-btn').forEach(b => {
+                b.className = 'pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200';
+            });
+            if (btnEl) {
+                btnEl.className = 'pos-cat-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-pesantren-600 text-white';
+            }
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const grid = document.getElementById('pos-product-grid');
+            if (!grid) return;
+            const filtered = currentCategory === 'all'
+                ? posProducts
+                : posProducts.filter(p => p.category === currentCategory);
+
+            grid.innerHTML = filtered.map(p => `
+                <div class="relative group bg-slate-50 hover:bg-pesantren-50 border border-slate-200/80 hover:border-pesantren-400 rounded-2xl p-3.5 transition flex flex-col justify-between">
+                    ${currentStaff && currentStaff.roleLabel === 'Superadmin' ? `
+                        <button onclick="deletePosProduct(${p.id})" title="Hapus Item" class="absolute top-2 right-2 w-6 h-6 rounded-full bg-white/90 text-rose-500 hover:bg-rose-600 hover:text-white text-[10px] opacity-0 group-hover:opacity-100 transition flex items-center justify-center shadow-sm">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    ` : ''}
+                    <button type="button" onclick="addToCart(${p.id})" class="text-left w-full">
+                        <div class="w-9 h-9 rounded-xl bg-white text-pesantren-700 flex items-center justify-center text-sm shadow-sm mb-2.5">
+                            <i class="fa-solid ${p.icon || 'fa-bag-shopping'}"></i>
+                        </div>
+                        <p class="font-bold text-xs text-slate-800 line-clamp-2 leading-snug">${p.name}</p>
+                        <p class="font-display font-extrabold text-sm text-pesantren-700 mt-1.5">${formatRupiah(p.price)}</p>
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        function openAddProductModal() {
+            document.getElementById('add-product-modal').classList.remove('hidden');
+            document.getElementById('add-product-modal').classList.add('flex');
+        }
+
+        function closeAddProductModal() {
+            document.getElementById('add-product-modal').classList.add('hidden');
+            document.getElementById('add-product-modal').classList.remove('flex');
+        }
+
+        function handleAddProduct(event) {
+            event.preventDefault();
+            const name = document.getElementById('prod-new-name').value.trim();
+            const price = parseInt(document.getElementById('prod-new-price').value, 10) || 0;
+            const category = document.getElementById('prod-new-category').value;
+            const iconMap = { kantin: 'fa-utensils', koperasi: 'fa-book', tagihan: 'fa-file-invoice-dollar' };
+
+            posProducts.push({
+                id: Date.now(),
+                name,
+                price,
+                category,
+                icon: iconMap[category] || 'fa-bag-shopping'
+            });
+            saveDatabaseToStorage();
+            renderProducts();
+            closeAddProductModal();
+            event.target.reset();
+            showToast('Item Ditambahkan', `${name} (${formatRupiah(price)}) siap dijual.`);
+        }
+
+        function deletePosProduct(id) {
+            posProducts = posProducts.filter(p => p.id !== id);
+            saveDatabaseToStorage();
+            renderProducts();
+            showToast('Item Dihapus', 'Produk telah dihapus dari daftar POS.', 'info');
+        }
+
+        function addToCart(productId) {
+            const prod = posProducts.find(p => p.id === productId);
+            if (!prod) return;
+            const existing = cart.find(c => c.id === productId);
+            if (existing) {
+                existing.qty += 1;
+            } else {
+                cart.push({ id: prod.id, name: prod.name, price: prod.price, category: prod.category, qty: 1 });
+            }
+            renderCart();
+        }
+
+        function addCustomAmountToCart() {
+            const input = document.getElementById('custom-pos-amount');
+            const val = parseInt(input.value, 10);
+            if (!val || val < 500) {
+                showToast('Nominal Tidak Valid', 'Masukkan nominal minimal Rp 500.', 'error');
+                return;
+            }
+            cart.push({
+                id: Date.now(),
+                name: 'Belanja Manual Kantin',
+                price: val,
+                category: 'kantin',
+                qty: 1
+            });
+            input.value = '';
+            renderCart();
+        }
+
+        function updateCartQty(index, delta) {
+            if (!cart[index]) return;
+            cart[index].qty += delta;
+            if (cart[index].qty <= 0) {
+                cart.splice(index, 1);
+            }
+            renderCart();
+        }
+
+        function clearCart() {
+            cart = [];
+            renderCart();
+        }
+
+        function renderCart() {
+            const container = document.getElementById('pos-cart-items');
+            const totalEl = document.getElementById('pos-cart-total');
+            if (!container || !totalEl) return;
+
+            if (!cart.length) {
+                container.innerHTML = `<p class="text-xs text-slate-400 text-center py-8">Belum ada item dipilih</p>`;
+                totalEl.textContent = 'Rp 0';
+                return;
+            }
+
+            let total = 0;
+            container.innerHTML = cart.map((item, idx) => {
+                const sub = item.price * item.qty;
+                total += sub;
+                return `
+                    <div class="py-2.5 flex items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <p class="text-xs font-bold text-slate-800 truncate">${item.name}</p>
+                            <p class="text-[11px] text-slate-500">${formatRupiah(item.price)} x ${item.qty}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="updateCartQty(${idx}, -1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">-</button>
+                            <span class="text-xs font-bold w-4 text-center">${item.qty}</span>
+                            <button onclick="updateCartQty(${idx}, 1)" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold">+</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            totalEl.textContent = formatRupiah(total);
+        }
+
+        function initiatePayment() {
+            if (!cart.length) {
+                showToast('Keranjang Kosong', 'Pilih item transaksi terlebih dahulu.', 'error');
+                return;
+            }
+            const s = getActiveSantri();
+            if (!s) return;
+
+            if (s.status !== 'Aktif') {
+                showToast('Kartu Diblokir', `KTS atas nama ${s.name} sedang diblokir.`, 'error');
+                return;
+            }
+
+            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            if (s.balance < total) {
+                showToast('Saldo Tidak Cukup', `Saldo ${s.name} hanya ${formatRupiah(s.balance)}.`, 'error');
+                return;
+            }
+
+            // Cek limit jajan harian (kecuali tagihan Syahriah/SPP)
+            const jajanAmount = cart.filter(c => c.category !== 'tagihan').reduce((sum, item) => sum + item.price * item.qty, 0);
+            const sisaLimit = (s.dailyLimit || 0) - (s.spentToday || 0);
+            if (jajanAmount > 0 && jajanAmount > sisaLimit) {
+                showToast('Melebihi Limit Harian', `Sisa batas jajan harian ${s.name} hari ini adalah ${formatRupiah(sisaLimit)}.`, 'error');
+                return;
+            }
+
+            const requirePin = document.getElementById('require-pin-toggle').checked;
+            if (requirePin) {
+                pendingPinPurpose = 'pos';
+                document.getElementById('pin-modal-subtitle').textContent = `Verifikasi PIN ${s.name} (Default: ${s.pin})`;
+                document.getElementById('santri-pin-input').value = '';
+                document.getElementById('pin-modal').classList.remove('hidden');
+                document.getElementById('pin-modal').classList.add('flex');
+                document.getElementById('santri-pin-input').focus();
+            } else {
+                completePosPayment();
+            }
+        }
+
+        function completePosPayment() {
+            const s = getActiveSantri();
+            const total = cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+            const jajanAmount = cart.filter(c => c.category !== 'tagihan').reduce((sum, item) => sum + item.price * item.qty, 0);
+
+            s.balance -= total;
+            s.spentToday = (s.spentToday || 0) + jajanAmount;
+            s.lastSpentDate = new Date().toISOString().slice(0, 10);
+
+            const itemSummary = cart.map(c => `${c.name} (${c.qty}x)`).join(', ');
+            const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            transactionHistory.unshift({
+                time: `Hari ini, ${nowTime}`,
+                santriName: s.name,
+                nis: s.nis,
+                desc: itemSummary,
+                type: 'Debit',
+                amount: total,
+                balanceAfter: s.balance
+            });
+
+            cart = [];
+            saveDatabaseToStorage();
+            refreshAllViews();
+            showToast('Pembayaran Berhasil', `Terpotong ${formatRupiah(total)} dari KTS ${s.name}.`);
+        }
+
+        // =====================================================================
+        // 4. VERIFIKASI PIN MODAL (POS & TARIK TUNAI)
+        // =====================================================================
+        function closePinModal() {
+            document.getElementById('pin-modal').classList.add('hidden');
+            document.getElementById('pin-modal').classList.remove('flex');
+        }
+
+        function verifyPinAndPay() {
+            const enteredPin = document.getElementById('santri-pin-input').value.trim();
+            const targetSantri = pendingPinPurpose === 'withdraw'
+                ? santriList.find(s => s.id === parseInt(document.getElementById('topup-santri-select').value, 10))
+                : getActiveSantri();
+
+            if (!targetSantri || enteredPin !== targetSantri.pin) {
+                showToast('PIN Salah', 'PIN 6-digit KTS santri tidak cocok.', 'error');
+                return;
+            }
+
+            closePinModal();
+            if (pendingPinPurpose === 'withdraw') {
+                executeWalletTransaction();
+            } else {
+                completePosPayment();
+            }
+        }
+
+        // =====================================================================
+        // 5. ABSENSI KEGIATAN PONDOK VIA QR KTS
+        // =====================================================================
+        function setAbsensiStatus(status) {
+            selectedAbsensiStatus = status;
+            document.querySelectorAll('.abs-status-btn').forEach(btn => {
+                if (btn.getAttribute('data-status') === status) {
+                    btn.className = 'abs-status-btn py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white';
+                } else {
+                    btn.className = 'abs-status-btn py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-600';
+                }
+            });
+        }
+
+        function recordAbsensiForSantri(santri) {
+            if (!santri) return;
+            const session = document.getElementById('absensi-session-select').value;
+            const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            absensiLogs.unshift({
+                time: nowTime,
+                santriName: santri.name,
+                nis: santri.nis,
+                asrama: santri.asrama,
+                session,
+                status: selectedAbsensiStatus
+            });
+
+            saveDatabaseToStorage();
+            renderAbsensiTable();
+            updateDatabaseStats();
+            showToast('Absensi Tercatat', `${santri.name} • ${selectedAbsensiStatus} (${session})`);
+        }
+
+        function recordAbsensiForActiveSantri() {
+            recordAbsensiForSantri(getActiveSantri());
+        }
+
+        function renderAbsensiTable() {
+            const tbody = document.getElementById('absensi-table-body');
+            if (!tbody) return;
+
+            let hadir = 0, telat = 0, izin = 0;
+            absensiLogs.forEach(a => {
+                if (a.status === 'Hadir') hadir++;
+                else if (a.status === 'Terlambat') telat++;
+                else izin++;
+            });
+
+            document.getElementById('stat-absensi-hadir').textContent = hadir;
+            document.getElementById('stat-absensi-telat').textContent = telat;
+            document.getElementById('stat-absensi-izin').textContent = izin;
+
+            tbody.innerHTML = absensiLogs.map(log => {
+                const badgeClass = log.status === 'Hadir'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : log.status === 'Terlambat'
+                        ? 'bg-amber-100 text-amber-800'
+                        : 'bg-sky-100 text-sky-800';
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="p-3.5 font-mono text-xs text-slate-500">${log.time}</td>
+                        <td class="p-3.5">
+                            <p class="font-bold text-xs text-slate-800">${log.santriName}</p>
+                            <p class="text-[11px] text-slate-500">NIS: ${log.nis} • ${log.asrama}</p>
+                        </td>
+                        <td class="p-3.5 text-xs font-medium text-slate-700">${log.session}</td>
+                        <td class="p-3.5"><span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeClass}">${log.status}</span></td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // 6. TOP-UP SALDO & TARIK TUNAI KTS
+        // =====================================================================
+        function populateTopupSelect() {
+            const sel = document.getElementById('topup-santri-select');
+            if (!sel) return;
+            sel.innerHTML = santriList.map(s => `
+                <option value="${s.id}" ${s.id === activeSantriId ? 'selected' : ''}>${s.name} (${s.nis}) - ${formatRupiah(s.balance)}</option>
+            `).join('');
+        }
+
+        function syncTopupSelect() {
+            const val = parseInt(document.getElementById('topup-santri-select').value, 10);
+            if (val) {
+                activeSantriId = val;
+                renderActiveSantriBanner();
+            }
+        }
+
+        function setTopupAmount(val) {
+            document.getElementById('topup-amount').value = val;
+        }
+
+        function switchWalletMode(mode) {
+            walletMode = mode;
+            const topupBtn = document.getElementById('mode-topup-btn');
+            const withdrawBtn = document.getElementById('mode-withdraw-btn');
+            const methodLabel = document.getElementById('wallet-method-label');
+            const amountLabel = document.getElementById('wallet-amount-label');
+            const pinBox = document.getElementById('withdraw-pin-box');
+            const submitBtn = document.getElementById('wallet-submit-btn');
+
+            if (mode === 'topup') {
+                topupBtn.className = 'py-2.5 rounded-xl text-xs font-bold bg-pesantren-600 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                withdrawBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+                methodLabel.textContent = 'Metode Setoran';
+                amountLabel.textContent = 'Nominal Top-Up (Rp)';
+                pinBox.classList.add('hidden');
+                pinBox.classList.remove('flex');
+                submitBtn.className = 'w-full py-3.5 rounded-xl bg-pesantren-600 hover:bg-pesantren-700 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2';
+                submitBtn.innerHTML = '<i class="fa-solid fa-circle-plus"></i> Proses Tambah Saldo KTS';
+            } else {
+                withdrawBtn.className = 'py-2.5 rounded-xl text-xs font-bold bg-amber-500 text-white shadow-sm transition flex items-center justify-center gap-1.5';
+                topupBtn.className = 'py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 transition flex items-center justify-center gap-1.5';
+                methodLabel.textContent = 'Keperluan Penarikan';
+                amountLabel.textContent = 'Nominal Tarik Tunai (Rp)';
+                pinBox.classList.remove('hidden');
+                pinBox.classList.add('flex');
+                submitBtn.className = 'w-full py-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2';
+                submitBtn.innerHTML = '<i class="fa-solid fa-money-bill-transfer"></i> Proses Tarik Tunai Saldo';
+            }
+        }
+
+        function processWalletAction() {
+            const santriId = parseInt(document.getElementById('topup-santri-select').value, 10);
+            const s = santriList.find(item => item.id === santriId);
+            const amount = parseInt(document.getElementById('topup-amount').value, 10);
+
+            if (!s || !amount || amount < 1000) {
+                showToast('Data Tidak Lengkap', 'Pilih santri dan masukkan nominal minimal Rp 1.000.', 'error');
+                return;
+            }
+
+            if (walletMode === 'withdraw') {
+                if (s.status !== 'Aktif') {
+                    showToast('Kartu Diblokir', 'Kartu santri sedang diblokir.', 'error');
+                    return;
+                }
+                if (s.balance < amount) {
+                    showToast('Saldo Tidak Mencukupi', `Saldo ${s.name} hanya ${formatRupiah(s.balance)}.`, 'error');
+                    return;
+                }
+                if (document.getElementById('withdraw-require-pin').checked) {
+                    pendingPinPurpose = 'withdraw';
+                    document.getElementById('pin-modal-subtitle').textContent = `Verifikasi PIN Tarik Tunai ${s.name}`;
+                    document.getElementById('santri-pin-input').value = '';
+                    document.getElementById('pin-modal').classList.remove('hidden');
+                    document.getElementById('pin-modal').classList.add('flex');
+                    document.getElementById('santri-pin-input').focus();
+                    return;
+                }
+            }
+
+            executeWalletTransaction();
+        }
+
+        function executeWalletTransaction() {
+            const santriId = parseInt(document.getElementById('topup-santri-select').value, 10);
+            const s = santriList.find(item => item.id === santriId);
+            const amount = parseInt(document.getElementById('topup-amount').value, 10);
+            const method = document.getElementById('topup-method').value;
+            const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+
+            if (walletMode === 'topup') {
+                s.balance += amount;
+                transactionHistory.unshift({
+                    time: `Hari ini, ${nowTime}`,
+                    santriName: s.name,
+                    nis: s.nis,
+                    desc: `Top-Up (${method})`,
+                    type: 'Kredit',
+                    amount,
+                    balanceAfter: s.balance
+                });
+                showToast('Top-Up Berhasil', `Saldo ${s.name} bertambah ${formatRupiah(amount)}.`);
+            } else {
+                s.balance -= amount;
+                transactionHistory.unshift({
+                    time: `Hari ini, ${nowTime}`,
+                    santriName: s.name,
+                    nis: s.nis,
+                    desc: `Tarik Tunai Loket (${method})`,
+                    type: 'Debit',
+                    amount,
+                    balanceAfter: s.balance
+                });
+                showToast('Tarik Tunai Berhasil', `Pencairan ${formatRupiah(amount)} untuk ${s.name} dicatat.`);
+            }
+
+            activeSantriId = s.id;
+            saveDatabaseToStorage();
+            refreshAllViews();
+        }
+
+        // =====================================================================
+        // 7. DATABASE SANTRI, FOTO WAJAH, EDIT, EXCEL & PRATINJAU KTS
+        // =====================================================================
+        function handlePhotoUpload(event, previewImgId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                // Kompres gambar agar ringan disimpan di localStorage & Firestore
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxW = 240;
+                    const scale = maxW / img.width;
+                    canvas.width = maxW;
+                    canvas.height = img.height * scale;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.75);
+
+                    document.getElementById(previewImgId).src = compressedDataUrl;
+                    if (previewImgId === 'new-photo-preview') uploadedNewPhotoUrl = compressedDataUrl;
+                    if (previewImgId === 'edit-photo-preview') uploadedEditPhotoUrl = compressedDataUrl;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function renderSantriTable() {
+            const tbody = document.getElementById('santri-table-body');
+            if (!tbody) return;
+            const keyword = (document.getElementById('santri-search-input')?.value || '').toLowerCase();
+
+            const filtered = santriList.filter(s =>
+                s.name.toLowerCase().includes(keyword) ||
+                s.nis.toLowerCase().includes(keyword) ||
+                s.asrama.toLowerCase().includes(keyword)
+            );
+
+            tbody.innerHTML = filtered.map(s => {
+                const statusBadge = s.status === 'Aktif'
+                    ? 'bg-emerald-100 text-emerald-800'
+                    : 'bg-rose-100 text-rose-800';
+                return `
+                    <tr class="hover:bg-slate-50/80 ${s.id === previewSantriId ? 'bg-emerald-50/40' : ''}">
+                        <td class="p-3.5">
+                            <div class="flex items-center gap-2.5">
+                                <img src="${s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS'}" alt="${s.name}" class="w-9 h-10 rounded-lg object-cover border border-slate-200 shrink-0">
+                                <div>
+                                    <p class="font-bold text-xs text-slate-800">${s.name}</p>
+                                    <p class="font-mono text-[11px] text-slate-500">NIS: ${s.nis}</p>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="p-3.5 text-xs text-slate-600">${s.asrama}<br><span class="text-[11px] text-slate-400">${s.kelas}</span></td>
+                        <td class="p-3.5 font-display font-bold text-xs text-pesantren-700">${formatRupiah(s.balance)}</td>
+                        <td class="p-3.5">
+                            <button onclick="toggleSantriStatus(${s.id})" class="px-2.5 py-1 rounded-full text-[10px] font-bold ${statusBadge}" title="Klik untuk ubah status aktif/blokir">
+                                ${s.status}
+                            </button>
+                        </td>
+                        <td class="p-3.5 text-right space-x-1">
+                            <button onclick="renderCardPreview(${s.id})" title="Pratinjau Kartu KTS" class="p-2 rounded-lg bg-emerald-50 hover:bg-emerald-600 text-emerald-700 hover:text-white text-xs transition">
+                                <i class="fa-solid fa-id-card"></i>
+                            </button>
+                            <button onclick="openEditSantriModal(${s.id})" title="Edit Data Santri" class="p-2 rounded-lg bg-amber-50 hover:bg-amber-500 text-amber-700 hover:text-white text-xs transition">
+                                <i class="fa-solid fa-pen"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function renderCardPreview(id) {
+            const s = santriList.find(item => item.id === id) || santriList[0];
+            if (!s) return;
+            previewSantriId = s.id;
+
+            document.getElementById('kts-card-photo').src = s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS';
+            document.getElementById('kts-card-name').textContent = s.name;
+            document.getElementById('kts-card-nis').textContent = `NIS: ${s.nis}`;
+            document.getElementById('kts-card-asrama').textContent = `${s.asrama} • ${s.kelas}`;
+            document.getElementById('kts-card-wali').textContent = `Wali: ${s.wali || '-'}`;
+
+            const qrBox = document.getElementById('kts-qrcode-box');
+            if (qrBox && window.QRCode) {
+                qrBox.innerHTML = '';
+                try {
+                    new QRCode(qrBox, {
+                        text: String(s.qrCode || `KTS-${s.nis}`).slice(0, 64),
+                        width: 68,
+                        height: 68,
+                        colorDark: '#022c22',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } catch (qrErr) {
+                    console.warn('QR render warning:', qrErr);
+                }
+            }
+            renderSantriTable();
+        }
+
+        function toggleSantriStatus(id) {
+            const s = santriList.find(item => item.id === id);
+            if (!s) return;
+            s.status = s.status === 'Aktif' ? 'Diblokir' : 'Aktif';
+            saveDatabaseToStorage();
+            refreshAllViews();
+            showToast('Status Kartu Diubah', `KTS ${s.name} sekarang berstatus ${s.status}.`, 'info');
+        }
+
+        function openAddSantriModal() {
+            uploadedNewPhotoUrl = '';
+            document.getElementById('new-photo-preview').src = 'https://placehold.co/150x180/065f46/fbbf24?text=FOTO';
+            document.getElementById('add-santri-modal').classList.remove('hidden');
+            document.getElementById('add-santri-modal').classList.add('flex');
+        }
+
+        function closeAddSantriModal() {
+            document.getElementById('add-santri-modal').classList.add('hidden');
+            document.getElementById('add-santri-modal').classList.remove('flex');
+        }
+
+        function handleAddSantri(event) {
+            event.preventDefault();
+            const nis = document.getElementById('new-nis').value.trim();
+            if (santriList.some(s => s.nis === nis)) {
+                showToast('NIS Sudah Terdaftar', `Nomor induk ${nis} sudah digunakan santri lain.`, 'error');
+                return;
+            }
+            const name = document.getElementById('new-name').value.trim();
+            const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'KT';
+
+            const newSantri = {
+                id: Date.now(),
+                nis,
+                qrCode: `KTS-${nis}`,
+                name,
+                asrama: document.getElementById('new-asrama').value.trim(),
+                kelas: document.getElementById('new-kelas').value.trim(),
+                wali: document.getElementById('new-wali').value.trim() || '-',
+                waliWa: document.getElementById('new-wa').value.trim(),
+                balance: parseInt(document.getElementById('new-balance').value, 10) || 0,
+                dailyLimit: parseInt(document.getElementById('new-limit').value, 10) || 25000,
+                spentToday: 0,
+                lastSpentDate: new Date().toISOString().slice(0, 10),
+                pin: document.getElementById('new-pin').value.trim() || '123456',
+                status: 'Aktif',
+                avatar: uploadedNewPhotoUrl || `https://placehold.co/150x180/065f46/fbbf24?text=${initials}`
+            };
+
+            santriList.push(newSantri);
+            previewSantriId = newSantri.id;
+            saveDatabaseToStorage();
+            refreshAllViews();
+            closeAddSantriModal();
+            event.target.reset();
+            showToast('Santri Terdaftar', `KTS ${newSantri.name} berhasil dibuat.`);
+        }
+
+        function openEditSantriModal(id) {
+            const s = santriList.find(item => item.id === id);
+            if (!s) return;
+            uploadedEditPhotoUrl = s.avatar || '';
+            document.getElementById('edit-santri-id').value = s.id;
+            document.getElementById('edit-photo-preview').src = s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=FOTO';
+            document.getElementById('edit-name').value = s.name;
+            document.getElementById('edit-nis').value = s.nis;
+            document.getElementById('edit-asrama').value = s.asrama;
+            document.getElementById('edit-kelas').value = s.kelas;
+            document.getElementById('edit-wali').value = s.wali || '';
+            document.getElementById('edit-wa').value = s.waliWa || '';
+            document.getElementById('edit-balance').value = s.balance;
+            document.getElementById('edit-limit').value = s.dailyLimit;
+            document.getElementById('edit-pin').value = s.pin;
+
+            document.getElementById('edit-santri-modal').classList.remove('hidden');
+            document.getElementById('edit-santri-modal').classList.add('flex');
+        }
+
+        function closeEditSantriModal() {
+            document.getElementById('edit-santri-modal').classList.add('hidden');
+            document.getElementById('edit-santri-modal').classList.remove('flex');
+        }
+
+        function handleEditSantri(event) {
+            event.preventDefault();
+            const id = parseInt(document.getElementById('edit-santri-id').value, 10);
+            const s = santriList.find(item => item.id === id);
+            if (!s) return;
+
+            const newNis = document.getElementById('edit-nis').value.trim();
+            if (santriList.some(item => item.id !== id && item.nis === newNis)) {
+                showToast('NIS Duplikat', 'NIS tersebut sudah dipakai santri lain.', 'error');
+                return;
+            }
+
+            s.name = document.getElementById('edit-name').value.trim();
+            s.nis = newNis;
+            s.qrCode = `KTS-${newNis}`;
+            s.asrama = document.getElementById('edit-asrama').value.trim();
+            s.kelas = document.getElementById('edit-kelas').value.trim();
+            s.wali = document.getElementById('edit-wali').value.trim();
+            s.waliWa = document.getElementById('edit-wa').value.trim();
+            s.balance = parseInt(document.getElementById('edit-balance').value, 10) || 0;
+            s.dailyLimit = parseInt(document.getElementById('edit-limit').value, 10) || 25000;
+            s.pin = document.getElementById('edit-pin').value.trim();
+            if (uploadedEditPhotoUrl) s.avatar = uploadedEditPhotoUrl;
+
+            saveDatabaseToStorage();
+            refreshAllViews();
+            closeEditSantriModal();
+            showToast('Data Diperbarui', `Perubahan data ${s.name} telah disimpan.`);
+        }
+
+        // =====================================================================
+        // 8. EXPORT & IMPORT EXCEL (.XLSX)
+        // =====================================================================
+        function exportSantriToExcel() {
+            if (!window.XLSX) return;
+            const rows = santriList.map(s => ({
+                NIS: s.nis,
+                Kode_QR: s.qrCode,
+                Nama_Santri: s.name,
+                Asrama: s.asrama,
+                Kelas: s.kelas,
+                Wali_Santri: s.wali,
+                No_WA_Wali: s.waliWa || '',
+                Saldo_KTS: s.balance,
+                Limit_Harian: s.dailyLimit,
+                PIN_KTS: s.pin,
+                Status: s.status
+            }));
+            const ws = XLSX.utils.json_to_sheet(rows);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Database_KTS_Santri');
+            XLSX.writeFile(wb, `Database_KTS_Santri_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('Export Excel Berhasil', 'File database santri telah diunduh.');
+        }
+
+        function downloadExcelTemplate() {
+            if (!window.XLSX) return;
+            const sample = [{
+                NIS: '2026010',
+                Nama_Santri: 'Ahmad Fauzan',
+                Asrama: 'Al-Ghazali 01',
+                Kelas: '1 Wustha',
+                Wali_Santri: 'Bpk. H. Ridwan',
+                No_WA_Wali: '6281234567890',
+                Saldo_KTS: 150000,
+                Limit_Harian: 25000,
+                PIN_KTS: '123456',
+                Status: 'Aktif'
+            }];
+            const ws = XLSX.utils.json_to_sheet(sample);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Template_Import_Santri');
+            XLSX.writeFile(wb, 'Template_Import_KTS_Santri.xlsx');
+        }
+
+        function importSantriFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file || !window.XLSX) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const rows = XLSX.utils.sheet_to_json(sheet);
+
+                    let added = 0, updated = 0;
+                    rows.forEach((row, idx) => {
+                        const nis = String(row.NIS || '').trim();
+                        const name = String(row.Nama_Santri || '').trim();
+                        if (!nis || !name) return;
+
+                        const existing = santriList.find(s => s.nis === nis);
+                        if (existing) {
+                            existing.name = name;
+                            existing.asrama = row.Asrama || existing.asrama;
+                            existing.kelas = row.Kelas || existing.kelas;
+                            existing.wali = row.Wali_Santri || existing.wali;
+                            existing.waliWa = String(row.No_WA_Wali || existing.waliWa || '');
+                            if (row.Saldo_KTS !== undefined) existing.balance = Number(row.Saldo_KTS) || 0;
+                            if (row.Limit_Harian !== undefined) existing.dailyLimit = Number(row.Limit_Harian) || 25000;
+                            if (row.PIN_KTS) existing.pin = String(row.PIN_KTS);
+                            if (row.Status) existing.status = row.Status;
+                            updated++;
+                        } else {
+                            const initials = name.split(' ').map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'KT';
+                            santriList.push({
+                                id: Date.now() + idx,
+                                nis,
+                                qrCode: `KTS-${nis}`,
+                                name,
+                                asrama: row.Asrama || 'Umum',
+                                kelas: row.Kelas || '-',
+                                wali: row.Wali_Santri || '-',
+                                waliWa: String(row.No_WA_Wali || ''),
+                                balance: Number(row.Saldo_KTS) || 0,
+                                dailyLimit: Number(row.Limit_Harian) || 25000,
+                                spentToday: 0,
+                                lastSpentDate: new Date().toISOString().slice(0, 10),
+                                pin: String(row.PIN_KTS || '123456'),
+                                status: row.Status || 'Aktif',
+                                avatar: `https://placehold.co/150x180/065f46/fbbf24?text=${initials}`
+                            });
+                            added++;
+                        }
+                    });
+
+                    saveDatabaseToStorage();
+                    refreshAllViews();
+                    showToast('Import Excel Selesai', `${added} santri baru ditambahkan, ${updated} data diperbarui.`);
+                } catch (err) {
+                    showToast('Gagal Import Excel', 'Pastikan format kolom sesuai template.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        function exportHistoryToExcel() {
+            if (!window.XLSX) return;
+            const ws = XLSX.utils.json_to_sheet(transactionHistory);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Keuangan_KTS');
+            XLSX.writeFile(wb, `Laporan_Keuangan_KTS_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('Export Laporan Berhasil', 'File Excel mutasi keuangan telah diunduh.');
+        }
+
+        function exportAbsensiToExcel() {
+            if (!window.XLSX) return;
+            const ws = XLSX.utils.json_to_sheet(absensiLogs);
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, 'Laporan_Absensi_KTS');
+            XLSX.writeFile(wb, `Laporan_Absensi_KTS_${new Date().toISOString().slice(0, 10)}.xlsx`);
+            showToast('Export Absensi Berhasil', 'File Excel presensi santri telah diunduh.');
+        }
+
+        // =====================================================================
+        // 9. RIWAYAT MUTASI KEUANGAN
+        // =====================================================================
+        function renderHistoryTable() {
+            const tbody = document.getElementById('history-table-body');
+            if (!tbody) return;
+
+            const totalCirculating = santriList.reduce((sum, s) => sum + (Number(s.balance) || 0), 0);
+            document.getElementById('total-circulating-balance').textContent = formatRupiah(totalCirculating);
+
+            tbody.innerHTML = transactionHistory.map(tx => {
+                const isCredit = tx.type === 'Kredit';
+                return `
+                    <tr class="hover:bg-slate-50/80">
+                        <td class="p-3.5 text-xs text-slate-500">${tx.time}</td>
+                        <td class="p-3.5">
+                            <p class="font-bold text-xs text-slate-800">${tx.santriName}</p>
+                            <p class="font-mono text-[10px] text-slate-400">NIS: ${tx.nis}</p>
+                        </td>
+                        <td class="p-3.5 text-xs text-slate-700">${tx.desc}</td>
+                        <td class="p-3.5">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isCredit ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                                ${tx.type}
+                            </span>
+                        </td>
+                        <td class="p-3.5 text-right font-bold text-xs ${isCredit ? 'text-emerald-600' : 'text-rose-600'}">
+                            ${isCredit ? '+' : '-'}${formatRupiah(tx.amount)}
+                        </td>
+                        <td class="p-3.5 text-right font-mono font-bold text-xs text-slate-700">${formatRupiah(tx.balanceAfter)}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // =====================================================================
+        // 10. MANAJEMEN PENGGUNA & DATABASE (KHUSUS SUPERADMIN)
+        // =====================================================================
+        function renderStaffTable() {
+            const tbody = document.getElementById('staff-table-body');
+            if (!tbody) return;
+            tbody.innerHTML = staffAccounts.map((st, idx) => `
+                <tr class="hover:bg-slate-50/80">
+                    <td class="p-3.5">
+                        <p class="font-bold text-xs text-slate-800">${st.name}</p>
+                        <p class="font-mono text-[11px] text-slate-500">@${st.username}</p>
+                    </td>
+                    <td class="p-3.5 text-xs font-semibold text-pesantren-700">${st.roleLabel}</td>
+                    <td class="p-3.5 text-xs text-slate-600">${st.device}</td>
+                    <td class="p-3.5 font-mono text-xs font-bold text-slate-700">${st.pin}</td>
+                    <td class="p-3.5 text-right">
+                        ${st.username !== 'superadmin' ? `
+                            <button onclick="deleteStaffAccount(${idx})" class="p-2 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-600 hover:text-white text-xs transition" title="Hapus Petugas">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        ` : '<span class="text-[10px] text-slate-400 font-semibold">Utama</span>'}
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function openAddStaffModal() {
+            document.getElementById('add-staff-modal').classList.remove('hidden');
+            document.getElementById('add-staff-modal').classList.add('flex');
+        }
+
+        function closeAddStaffModal() {
+            document.getElementById('add-staff-modal').classList.add('hidden');
+            document.getElementById('add-staff-modal').classList.remove('flex');
+        }
+
+        function handleAddStaff(event) {
+            event.preventDefault();
+            const username = document.getElementById('staff-new-username').value.trim().toLowerCase();
+            if (staffAccounts.some(u => u.username === username)) {
+                showToast('Username Sudah Ada', 'Gunakan username login yang berbeda.', 'error');
+                return;
+            }
+            const role = document.getElementById('staff-new-role').value;
+            const roleConfigs = {
+                kasir: { roleLabel: 'Kasir Kantin', allowedTabs: ['pos', 'history'], defaultTab: 'pos' },
+                bendahara: { roleLabel: 'Bendahara', allowedTabs: ['topup', 'history'], defaultTab: 'topup' },
+                keamanan: { roleLabel: 'Keamanan & Guru', allowedTabs: ['absensi'], defaultTab: 'absensi' },
+                superadmin: { roleLabel: 'Superadmin', allowedTabs: ['pos', 'absensi', 'topup', 'santri', 'history', 'users'], defaultTab: 'pos' }
+            };
+            const cfg = roleConfigs[role] || roleConfigs.kasir;
+
+            staffAccounts.push({
+                username,
+                pin: document.getElementById('staff-new-pin').value.trim(),
+                name: document.getElementById('staff-new-name').value.trim(),
+                roleLabel: cfg.roleLabel,
+                device: document.getElementById('staff-new-device').value.trim(),
+                allowedTabs: cfg.allowedTabs,
+                defaultTab: cfg.defaultTab
+            });
+
+            saveDatabaseToStorage();
+            renderStaffTable();
+            updateDatabaseStats();
+            closeAddStaffModal();
+            event.target.reset();
+            showToast('Petugas Ditambahkan', `Akun @${username} siap digunakan untuk login HP.`);
+        }
+
+        function deleteStaffAccount(index) {
+            staffAccounts.splice(index, 1);
+            saveDatabaseToStorage();
+            renderStaffTable();
+            updateDatabaseStats();
+            showToast('Akun Dihapus', 'Akses petugas HP telah dicabut.', 'info');
+        }
+
+        function updateDatabaseStats() {
+            const elSantri = document.getElementById('db-count-santri');
+            if (!elSantri) return;
+            elSantri.textContent = santriList.length;
+            document.getElementById('db-count-staff').textContent = staffAccounts.length;
+            document.getElementById('db-count-tx').textContent = transactionHistory.length;
+            document.getElementById('db-count-absensi').textContent = absensiLogs.length;
+        }
+
+        function exportFullDatabaseJson() {
+            const payload = {
+                exportedAt: new Date().toISOString(),
+                staffAccounts,
+                santriList,
+                posProducts,
+                transactionHistory,
+                absensiLogs
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Backup_EKTS_Pesantren_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup JSON Berhasil', 'Seluruh database sistem telah diunduh.');
+        }
+
+        function importFullDatabaseJson(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    if (applyParsedState(parsed)) {
+                        saveDatabaseToStorage();
+                        refreshAllViews();
+                        showToast('Restore Berhasil', 'Database sistem telah dipulihkan dari file JSON.');
+                    }
+                } catch (err) {
+                    showToast('File JSON Rusak', 'Gagal membaca file backup database.', 'error');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function resetDemoDatabase() {
+            staffAccounts = JSON.parse(JSON.stringify(initialStaffAccounts));
+            santriList = JSON.parse(JSON.stringify(initialSantriList));
+            posProducts = JSON.parse(JSON.stringify(initialPosProducts));
+            transactionHistory = JSON.parse(JSON.stringify(initialTransactions));
+            absensiLogs = JSON.parse(JSON.stringify(initialAbsensi));
+            saveDatabaseToStorage();
+            refreshAllViews();
+            showToast('Database Direset', 'Data dikembalikan ke pengaturan awal demo.', 'info');
+        }
+
+        // =====================================================================
+        // 11. PEMINDAI QR KAMERA HP & VERIFIKASI WAJAH PEMEGANG KTS
+        // =====================================================================
+        function openQrScannerModal(context = 'auto') {
+            scannerContext = context === 'auto' ? currentTab : context;
+            const labels = {
+                pos: 'Mode Kasir: Pindai QR KTS untuk pembayaran',
+                absensi: 'Mode Absensi: Pindai QR KTS untuk presensi kegiatan',
+                topup: 'Mode Dompet: Pindai QR KTS untuk Top-Up / Tarik Tunai'
+            };
+            document.getElementById('scanner-mode-label').textContent = labels[scannerContext] || 'Arahkan kamera HP ke QR Code KTS';
+
+            // Isi daftar simulasi tap cepat
+            const quickList = document.getElementById('quick-scan-list');
+            quickList.innerHTML = santriList.map(s => `
+                <button type="button" onclick="handleScannedQrPayload('${s.qrCode || 'KTS-' + s.nis}')" class="p-2 rounded-xl bg-slate-50 hover:bg-pesantren-50 border border-slate-200 text-left transition flex items-center gap-2">
+                    <img src="${s.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KT'}" class="w-7 h-7 rounded-lg object-cover shrink-0">
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-bold text-slate-800 truncate">${s.name}</p>
+                        <p class="text-[9px] font-mono text-slate-500">${s.nis}</p>
+                    </div>
+                </button>
+            `).join('');
+
+            document.getElementById('qr-scanner-modal').classList.remove('hidden');
+            document.getElementById('qr-scanner-modal').classList.add('flex');
+        }
+
+        function closeQrScannerModal() {
+            if (html5QrCodeInstance) {
+                html5QrCodeInstance.stop().then(() => {
+                    html5QrCodeInstance.clear();
+                    html5QrCodeInstance = null;
+                }).catch(() => {});
+            }
+            document.getElementById('camera-placeholder').classList.remove('hidden');
+            document.getElementById('qr-scanner-modal').classList.add('hidden');
+            document.getElementById('qr-scanner-modal').classList.remove('flex');
+        }
+
+        function startHtml5Camera() {
+            if (!window.Html5Qrcode) {
+                showToast('Library Kamera Belum Siap', 'Gunakan input NIS atau uji cepat di bawah.', 'error');
+                return;
+            }
+            document.getElementById('camera-placeholder').classList.add('hidden');
+            html5QrCodeInstance = new Html5Qrcode('qr-reader');
+            html5QrCodeInstance.start(
+                { facingMode: 'environment' },
+                { fps: 10, qrbox: { width: 220, height: 220 } },
+                (decodedText) => {
+                    handleScannedQrPayload(decodedText);
+                },
+                () => {}
+            ).catch(err => {
+                document.getElementById('camera-placeholder').classList.remove('hidden');
+                showToast('Izin Kamera Ditolak', 'Pastikan akses kamera diizinkan pada pengaturan HP/Browser.', 'error');
+            });
+        }
+
+        function submitManualNisScan() {
+            const val = document.getElementById('manual-nis-input').value.trim();
+            if (!val) return;
+            handleScannedQrPayload(val);
+            document.getElementById('manual-nis-input').value = '';
+        }
+
+        function simulateScanPreviewedCard() {
+            const s = santriList.find(item => item.id === previewSantriId);
+            if (s) handleScannedQrPayload(s.qrCode || `KTS-${s.nis}`);
+        }
+
+        function handleScannedQrPayload(rawCode) {
+            const cleaned = rawCode.replace(/^KTS-/i, '').trim();
+            const found = santriList.find(s => s.nis === cleaned || (s.qrCode && s.qrCode.toLowerCase() === rawCode.toLowerCase()));
+
+            if (!found) {
+                showToast('QR Tidak Dikenal', `Kode "${rawCode}" tidak terdaftar di database santri.`, 'error');
+                return;
+            }
+
+            closeQrScannerModal();
+            activeSantriId = found.id;
+            refreshAllViews();
+
+            // Tampilkan Modal Verifikasi Wajah Pemegang KTS
+            document.getElementById('scan-verify-photo').src = found.avatar || 'https://placehold.co/150x180/065f46/fbbf24?text=KTS';
+            document.getElementById('scan-verify-name').textContent = found.name;
+            document.getElementById('scan-verify-nis').textContent = `NIS: ${found.nis}`;
+            document.getElementById('scan-verify-detail').textContent = `Asrama ${found.asrama} • Kelas ${found.kelas}`;
+            document.getElementById('scan-verify-balance').textContent = formatRupiah(found.balance);
+
+            const stBadge = document.getElementById('scan-verify-status');
+            if (found.status === 'Aktif') {
+                stBadge.textContent = 'Aktif';
+                stBadge.className = 'absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-600 text-white shadow';
+            } else {
+                stBadge.textContent = 'Diblokir';
+                stBadge.className = 'absolute -bottom-2 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-600 text-white shadow';
+            }
+
+            document.getElementById('scan-result-modal').classList.remove('hidden');
+            document.getElementById('scan-result-modal').classList.add('flex');
+
+            if (scannerContext === 'absensi') {
+                recordAbsensiForSantri(found);
+            }
+        }
+
+        function closeScanResultModal() {
+            document.getElementById('scan-result-modal').classList.add('hidden');
+            document.getElementById('scan-result-modal').classList.remove('flex');
+        }
+
+        // =====================================================================
+        // INISIALISASI SAAT HALAMAN DIMUAT
+        // =====================================================================
+        window.addEventListener('DOMContentLoaded', async () => {
+            await loadDatabaseFromStorage();
+            refreshAllViews();
+            if (typeof window.initCloudSyncIfConfigured === 'function') {
+                window.initCloudSyncIfConfigured();
+            }
+        });
+    </script>
+</body>
+</html>
